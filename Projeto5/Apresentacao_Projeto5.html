@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeto 5 · Refrigeração Criogênica por Pulso de Tubo · Missão Quantum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+@property --ac{syntax:'<color>';inherits:true;initial-value:#38bdf8}
+:root{--ink:#e8edff;--mut:#9aa8d4;--card:rgba(14,21,58,.66);--bd:rgba(150,170,255,.2);--hud:48px;
+  --c-marcos:#38bdf8;--c-leo:#a78bfa;--c-vini:#f472b6;--c-rafa:#fbbf24;--c-rian:#34d399;
+  --ok:#34d399;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#03051a;color:var(--ink);font-family:'Inter','Segoe UI',system-ui,sans-serif}
+body{--ac:#38bdf8;transition:--ac 1.1s ease}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(55% 55% at 85% 8%,color-mix(in srgb,var(--ac) 26%,transparent),transparent 70%),
+   radial-gradient(50% 60% at 6% 95%,color-mix(in srgb,var(--ac) 14%,#6d28d9 20%),transparent 70%),
+   radial-gradient(120% 100% at 50% 120%,#0b1240 0%,#03051a 60%)}
+#stars{position:fixed;inset:0;z-index:1;width:100%;height:100%}
+#viewport{position:fixed;left:0;right:0;top:0;bottom:var(--hud);z-index:2;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:84px 60px 36px;--ac2:var(--ac)}
+.slide.active{display:flex;animation:sfade .55s ease both}
+@keyframes sfade{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+.slide[data-who=marcos]{--ac:var(--c-marcos)}.slide[data-who=leo]{--ac:var(--c-leo)}
+.slide[data-who=vini]{--ac:var(--c-vini)}.slide[data-who=rafa]{--ac:var(--c-rafa)}
+.slide[data-who=rian]{--ac:var(--c-rian)}
+.hdr{position:absolute;top:22px;left:40px;right:40px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mut)}
+.hdr .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px Orbitron,sans-serif;color:#04061a;background:var(--ac);box-shadow:0 0 18px var(--ac)}
+.hdr b{color:var(--ink);font-weight:600}
+.hdr .topic{padding:3px 12px;border:1px solid color-mix(in srgb,var(--ac) 60%,transparent);border-radius:99px;color:var(--ac);font-size:12px;letter-spacing:.4px}
+.hdr .num{margin-left:auto;font:600 12px Orbitron,sans-serif;letter-spacing:1px}
+h1.t{font:700 34px/1.1 Orbitron,'Segoe UI',sans-serif;letter-spacing:.5px;margin-bottom:6px}
+h1.t em{font-style:normal;color:var(--ac);text-shadow:0 0 22px color-mix(in srgb,var(--ac) 60%,transparent)}
+.sub{color:var(--mut);font-size:18px;margin-bottom:18px}
+.grow{flex:1;min-height:0}
+.row{display:flex;gap:22px}.col{display:flex;flex-direction:column;gap:14px}
+.center{align-items:center;justify-content:center}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 20px;backdrop-filter:blur(6px)}
+.card.ac{border-color:color-mix(in srgb,var(--ac) 55%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 18%,transparent)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--bd);background:rgba(255,255,255,.04);font-size:15px}
+.chip.ac{border-color:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.tag{display:inline-block;font:600 11px Orbitron,sans-serif;letter-spacing:1px;padding:4px 10px;border-radius:6px;background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);white-space:nowrap}
+.btn{cursor:pointer;border:1px solid var(--bd);background:rgba(255,255,255,.06);color:var(--ink);padding:8px 16px;border-radius:10px;font:600 14px Inter,sans-serif;transition:.2s}
+.btn:hover{background:color-mix(in srgb,var(--ac) 22%,transparent);border-color:var(--ac)}
+.btn.on{background:var(--ac);color:#04061a;border-color:var(--ac)}
+.mut{color:var(--mut)}.ac-t{color:var(--ac)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.big-n{font:800 54px Orbitron,sans-serif}
+.katex{font-size:1.08em}
+.katex-display{margin:.15em 0!important}
+
+/* steps & entrance */
+.st{opacity:0;transform:translateY(16px) scale(.98);transition:opacity .55s ease,transform .55s ease;pointer-events:none}
+.st.on{opacity:1;transform:none;pointer-events:auto}
+.rise{animation:rise .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.11s)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* ---------- cover ---------- */
+.cover{padding:0;justify-content:center}
+.cover .inner{position:relative;z-index:3;padding-left:84px;max-width:860px}
+.kicker{font:600 14px Orbitron,sans-serif;letter-spacing:5px;color:var(--ac);margin-bottom:18px}
+.cover h1{font:800 56px/1.05 Orbitron,sans-serif;text-shadow:0 0 40px color-mix(in srgb,var(--ac) 50%,transparent)}
+.cover h1 span{background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .lead{font-size:24px;color:#cfd8ff;margin:18px 0 28px}
+.crew{display:flex;flex-wrap:wrap;gap:10px;max-width:720px}
+.crew .chip{font-size:14px}
+.crew i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.cover .hint{margin-top:34px;color:var(--mut);font-size:14px;animation:blink 2.2s infinite}
+@keyframes blink{50%{opacity:.3}}
+#coverSvg{position:absolute;right:-40px;bottom:-60px;width:760px;height:760px;z-index:2}
+
+/* ---------- context ---------- */
+.scene{width:470px;height:430px;position:relative}
+.sensor-glow{transition:fill .3s}
+.thermo{display:flex;flex-direction:column;gap:8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#fbbf24,#ef4444);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ac);box-shadow:0 0 14px var(--ac);cursor:pointer}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ef4444,#fbbf24,#34d399);transition:width .2s}
+.fact{display:flex;gap:14px;align-items:center;font-size:19px}
+.fact .ic{font-size:30px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 14%,transparent);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent)}
+
+/* ---------- system diagram ---------- */
+#sysSvg{width:1160px;height:300px;overflow:visible}
+.blk{cursor:pointer;transition:.25s}
+.blk rect.bx{fill:rgba(14,21,58,.8);stroke:var(--bd);stroke-width:2}
+.blk:hover rect.bx,.blk.sel rect.bx{stroke:var(--ac);filter:drop-shadow(0 0 14px var(--ac))}
+.blk text{fill:var(--ink);font-family:Inter}
+.ord{opacity:0;transition:.5s;transform-origin:center}
+.show-ord .ord{opacity:1}
+.flowdash{stroke-dasharray:8 8;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.sumbar{display:flex;align-items:center;gap:14px;justify-content:center;font:700 34px Orbitron,sans-serif}
+.sumbar .n{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.sumbar .res{background:var(--ac);color:#04061a;box-shadow:0 0 30px var(--ac)}
+
+/* ---------- variable cards ---------- */
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vcard{position:relative;padding:14px 18px;border-radius:16px;background:var(--card);border:1px solid var(--bd);overflow:hidden;animation:rise .5s both;animation-delay:calc(var(--i)*.07s)}
+.vcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc,var(--ac))}
+.vcard .sym{font-size:34px;color:var(--cc,var(--ac))}
+.vcard .val{font:700 18px Orbitron,sans-serif;margin-top:2px}
+.vcard .mean{color:var(--mut);font-size:15px;margin-top:4px}
+.vcard .role{position:absolute;right:12px;top:10px;font:600 10px Orbitron;letter-spacing:1px;color:var(--cc,var(--ac));opacity:.9}
+.vcard.warnc{box-shadow:0 0 0 1px var(--warn),0 0 26px rgba(251,191,36,.25);animation:rise .5s both,pulsew 2.2s 1s infinite}
+@keyframes pulsew{50%{box-shadow:0 0 0 1px var(--warn),0 0 40px rgba(251,191,36,.5)}}
+.callout{margin-top:14px;padding:12px 18px;border-radius:12px;border:1px dashed var(--warn);color:#fde68a;font-size:16px;background:rgba(251,191,36,.07)}
+
+/* ---------- equations ---------- */
+.eqlist{display:flex;flex-direction:column;gap:10px;width:330px}
+.eqbtn{cursor:pointer;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;border:1px solid var(--bd);background:var(--card);transition:.25s;font-size:17px}
+.eqbtn b{font:700 22px Orbitron;width:34px;color:var(--ac)}
+.eqbtn:hover{border-color:var(--ac)}
+.eqbtn.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 30%,transparent);transform:translateX(8px)}
+.eqmain{flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center}
+.eqbig{font-size:34px;padding:26px 20px;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center}
+.terms{display:flex;flex-wrap:wrap;gap:10px}
+.term{padding:8px 14px;border-radius:12px;border:1px solid var(--tc);color:var(--tc);background:color-mix(in srgb,var(--tc) 10%,transparent);font-size:16px;animation:rise .4s both;animation-delay:calc(var(--i)*.07s)}
+.term b{color:#fff;font-weight:600}
+.read{font-size:21px;line-height:1.4;color:#d4dcff}
+.goal{display:flex;align-items:center;gap:20px;padding:14px 24px;border-radius:16px;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);font-size:26px;box-shadow:0 0 30px color-mix(in srgb,var(--ac) 25%,transparent)}
+
+/* ---------- derivation ---------- */
+.varbar{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font-size:15px}
+.vb{position:relative;min-width:50px;height:40px;padding:0 12px;border-radius:12px;display:flex;align-items:center;justify-content:center;font:italic 600 18px 'Times New Roman',serif;border:1px solid var(--bd);background:var(--card);transition:.6s}
+.vb.io{border-color:var(--ac);color:var(--ac);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 40%,transparent)}
+.vb.x{opacity:.35;filter:grayscale(1);transform:scale(.88)}
+.vb.x::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:3px;background:var(--bad);border-radius:3px;transform:rotate(-14deg)}
+.vbar-arrow{color:var(--mut)}
+.vb-label{margin-left:auto;color:var(--mut);font-size:13px}
+.lines{display:flex;flex-direction:column;gap:7px;flex:1}
+.line{display:flex;align-items:center;gap:18px;padding:5px 18px;border-radius:12px;font-size:23px;border:1px solid transparent}
+.line .tg{width:182px;flex:none;text-align:center}
+.line .note{max-width:300px!important}
+.chip>span,.qc>span{display:inline}
+.icard .mut{font-size:19px!important;line-height:1.4}.icard .vs{font-size:19px}
+.line.hl{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--ac) 28%,transparent)}
+.line .note{margin-left:auto;font-size:14px;color:var(--mut);max-width:240px;text-align:right}
+.qchips{display:flex;gap:12px;flex-wrap:wrap}
+.qc{padding:8px 14px;border-radius:12px;border:1px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);font-size:17px}
+.qc b{display:block;font:700 18px Orbitron;color:#fff;margin-top:2px}
+
+/* ---------- tables ---------- */
+table.bt{border-collapse:separate;border-spacing:6px;font:600 17px 'Cascadia Mono',Consolas,monospace}
+table.bt th{font:600 14px Orbitron;color:var(--ac);padding:4px 8px}
+table.bt td{min-width:116px;height:48px;text-align:center;border-radius:10px;background:var(--card);border:1px solid var(--bd);transition:.35s}
+table.bt td.lab{min-width:140px;background:transparent;border:none;color:var(--mut);font:500 14px Inter;text-align:right}
+table.bt td.hide{opacity:0;transform:scale(.8)}
+table.bt td.cur{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,transparent);box-shadow:0 0 16px var(--ac)}
+table.bt td.res{color:var(--ac)}
+table.bt td.zero{color:var(--ok);border-color:var(--ok)}
+
+/* ---------- misc widgets ---------- */
+canvas{display:block}
+.cvwrap{border-radius:16px;border:1px solid var(--bd);background:rgba(6,10,34,.72);overflow:hidden}
+.pipe{display:flex;align-items:stretch;gap:0}
+.mod{cursor:pointer;flex:1;padding:14px 12px;border-radius:14px;border:1px solid var(--bd);background:var(--card);transition:.25s;text-align:center;font-size:15px}
+.mod code{display:block;font:600 14px 'Cascadia Mono',Consolas,monospace;color:var(--ac);margin-bottom:6px;word-break:break-all}
+.mod:hover,.mod.sel{border-color:var(--ac);box-shadow:0 0 22px color-mix(in srgb,var(--ac) 35%,transparent);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.pipe .arr{width:38px;display:grid;place-items:center;color:var(--ac);font-size:22px;animation:nudge 1.4s infinite}
+@keyframes nudge{50%{transform:translateX(5px)}}
+code.k{font:600 14px 'Cascadia Mono',Consolas,monospace;background:rgba(255,255,255,.07);border:1px solid var(--bd);padding:3px 9px;border-radius:7px;color:#ffe9a8}
+pre.code{font:500 15px/1.5 'Cascadia Mono',Consolas,monospace;background:rgba(0,0,0,.35);border:1px solid var(--bd);padding:12px 16px;border-radius:12px;color:#c7d2fe}
+pre.code .g{color:#34d399}.hv{color:#fbbf24}
+.verdict{display:inline-flex;align-items:center;gap:10px;font:700 18px Orbitron;padding:8px 18px;border-radius:12px;letter-spacing:.5px}
+.verdict.ok{background:rgba(52,211,153,.14);color:var(--ok);border:1px solid var(--ok)}
+.verdict.bad{background:rgba(248,113,113,.14);color:var(--bad);border:1px solid var(--bad)}
+.verdict.warn{background:rgba(251,191,36,.14);color:var(--warn);border:1px solid var(--warn)}
+.rdcbar{position:relative;height:74px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--bd);overflow:hidden}
+.rdcbar .reg{position:absolute;top:0;bottom:0;right:0;transition:.15s}
+.rdcbar .jw{position:absolute;top:0;bottom:0;width:3px;background:#38bdf8;box-shadow:0 0 12px #38bdf8;left:50%}
+.rdcbar .jwl{position:absolute;top:4px;left:calc(50% + 8px);font:600 13px Orbitron;color:#7dd3fc}
+.poleitem{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--card);cursor:pointer;transition:.2s;font-size:16px}
+.poleitem:hover,.poleitem.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.poleitem .dot{width:12px;height:12px;border-radius:50%;background:#f87171;box-shadow:0 0 10px #f87171}
+.poleitem .dot.z{background:transparent;border:2px solid #7dd3fc;box-shadow:0 0 10px #38bdf8}
+.poleitem .co{font:600 15px 'Cascadia Mono',Consolas,monospace;margin-left:auto;color:#fff}
+.icard{flex:1;display:flex;flex-direction:column;gap:12px;padding:22px}
+.icard .ico{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:32px;background:color-mix(in srgb,var(--ac) 16%,transparent);border:1px solid var(--ac)}
+.icard h3{font:700 20px Orbitron;line-height:1.2}
+.vs{display:flex;gap:10px;align-items:center;font-size:16px}
+.vs .pill{padding:6px 12px;border-radius:10px;flex:1;text-align:center}
+.pill.g{background:rgba(52,211,153,.14);border:1px solid var(--ok);color:var(--ok)}
+.pill.r{background:rgba(248,113,113,.14);border:1px solid var(--bad);color:var(--bad)}
+.scn{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px}
+.scn h3{font:700 15px Orbitron;min-height:38px}
+.modal{position:absolute;inset:0;z-index:20;background:rgba(3,5,26,.88);backdrop-filter:blur(6px);display:none;padding:50px 60px;flex-direction:column;gap:14px}
+.modal.open{display:flex}
+input.txt{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:rgba(0,0,0,.4);color:#fff;font:500 16px 'Cascadia Mono',Consolas,monospace;outline:none}
+input.txt:focus{border-color:var(--ac)}
+.fimgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;left:0;right:0;bottom:0;height:var(--hud);z-index:10;display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(0deg,rgba(3,5,26,.95),rgba(3,5,26,.55));border-top:1px solid var(--bd);font-size:12px;color:var(--mut)}
+#progress{position:fixed;left:0;top:0;height:3px;z-index:11;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#fbbf24,#34d399);width:0;transition:width .5s}
+.pc{display:flex;align-items:center;gap:7px;padding:3px 10px 3px 4px;border-radius:99px;border:1px solid transparent;opacity:.6;transition:.3s}
+.pc.cur{opacity:1;border-color:var(--pcc);background:rgba(255,255,255,.05)}
+.pc .ring{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pcc) calc(var(--p,0)*1%),rgba(255,255,255,.12) 0);}
+.pc .ring i{width:22px;height:22px;border-radius:50%;background:#070b2a;display:grid;place-items:center;font:700 8px Orbitron;color:var(--pcc);font-style:normal}
+.pc .tm{font:600 12px 'Cascadia Mono',Consolas,monospace;color:var(--ink)}
+.pc.warn .tm{color:var(--warn)}.pc.over .tm{color:var(--bad);animation:blink 1s infinite}
+#dots{display:flex;gap:5px;margin:0 auto;align-items:center}
+#dots i{width:9px;height:9px;border-radius:50%;background:var(--dc);opacity:.35;cursor:pointer;transition:.25s}
+#dots i.cur{opacity:1;transform:scale(1.6);box-shadow:0 0 10px var(--dc)}
+#dots i.sep{width:10px;height:1px;border-radius:0;background:var(--bd);opacity:1;cursor:default}
+#hud .hints{font-size:11px;opacity:.7;white-space:nowrap}
+#hud button{background:none;border:1px solid var(--bd);color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+#hud button:hover{border-color:var(--ac)}
+#notes{position:fixed;left:0;right:0;bottom:var(--hud);z-index:9;padding:14px 28px;background:rgba(5,8,32,.96);border-top:1px solid var(--ac);font-size:17px;line-height:1.5;transform:translateY(30px);opacity:0;pointer-events:none;transition:.35s;color:#dfe6ff}
+#notes.open{transform:none;opacity:1;pointer-events:auto}
+#notes b{color:var(--ac)}
+#overview{position:fixed;inset:0;z-index:30;background:rgba(3,5,26,.94);backdrop-filter:blur(8px);display:none;padding:34px 48px;overflow:auto}
+#overview.open{display:block}
+#overview h2{font:700 20px Orbitron;margin-bottom:18px}
+#ovgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.ovc{cursor:pointer;padding:14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);border-top:4px solid var(--oc);transition:.2s}
+.ovc:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.ovc small{display:block;color:var(--oc);font:600 11px Orbitron;margin-bottom:6px}
+.ovc span{font-size:15px}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<canvas id="stars"></canvas>
+<div id="viewport"><div id="stage">
+
+<!-- ===================== 1 · CAPA (Marcos) ===================== -->
+<section class="slide cover" id="s-cover" data-who="marcos" data-topic="Abertura" data-steps="0"
+ data-notes="<b>Marcos · 0:00</b> Cumprimentar a banca e apresentar o grupo. Tema: como resfriar, sem vibração, o sensor quântico de um satélite, e como modelamos isso com Sinais e Sistemas.">
+  <svg id="coverSvg" viewBox="0 0 760 760">
+    <defs>
+      <radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#5eead4"/><stop offset=".45" stop-color="#2563eb"/><stop offset="1" stop-color="#0b1240"/></radialGradient>
+      <radialGradient id="atm" cx="50%" cy="50%" r="50%"><stop offset=".86" stop-color="#38bdf8" stop-opacity=".0"/><stop offset=".94" stop-color="#38bdf8" stop-opacity=".45"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+    </defs>
+    <circle cx="470" cy="520" r="360" fill="url(#atm)"/>
+    <circle cx="470" cy="520" r="300" fill="url(#pg)"/>
+    <ellipse cx="400" cy="300" rx="330" ry="130" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6 9" transform="rotate(-18 400 300)" opacity=".7"/>
+    <g>
+      <text font-size="54" text-anchor="middle" dominant-baseline="middle">🛰️</text>
+      <animateMotion dur="14s" repeatCount="indefinite" rotate="0"
+        path="M70,330 C 100,120 520,60 720,260 C 760,330 600,430 400,430 C 220,430 70,420 70,330 Z"/>
+    </g>
+  </svg>
+  <div class="inner">
+    <div class="kicker rise" style="--i:0">PROJETO 5 · SINAIS E SISTEMAS</div>
+    <h1 class="rise" style="--i:1">Refrigeração Criogênica<br><span>por Pulso de Tubo</span></h1>
+    <p class="lead rise" style="--i:2">para Sensores de Satélites Quantum</p>
+    <div class="crew rise" style="--i:3">
+      <span class="chip"><i style="background:var(--c-marcos)"></i>Marcos Paulo</span>
+      <span class="chip"><i style="background:var(--c-leo)"></i>Leonardo Magalhães</span>
+      <span class="chip"><i style="background:var(--c-vini)"></i>Vinicius Fernandes</span>
+      <span class="chip"><i style="background:var(--c-rafa)"></i>Rafael Guerra</span>
+      <span class="chip"><i style="background:var(--c-rian)"></i>Rian Dultra</span>
+    </div>
+    <p class="mut rise" style="--i:4;margin-top:16px;font-size:15px">Prof. Artur Passos Dias Lima</p>
+    <div class="hint rise" style="--i:5">Pressione → para iniciar a missão</div>
+  </div>
+</section>
+
+<!-- ===================== 2 · CONTEXTO (Marcos) ===================== -->
+<section class="slide" id="s-context" data-who="marcos" data-topic="Introdução e contexto" data-steps="3"
+ data-notes="<b>Marcos · ~0:20</b> Mexer no slider de temperatura: quanto mais frio, menos ruído térmico. Depois alternar para compressor convencional para mostrar a vibração. Pulse tube = sem partes móveis na ponta fria.">
+  <h1 class="t">Por que <em>resfriar</em> um sensor quântico?</h1>
+  <p class="sub">Arraste a temperatura e compare os dois tipos de refrigeração.</p>
+  <div class="row grow">
+    <div class="scene">
+      <svg viewBox="0 0 470 340" width="470" height="340">
+        <defs>
+          <radialGradient id="eg" cx="40%" cy="25%"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#2563eb"/><stop offset="1" stop-color="#0b1240"/></radialGradient>
+          <pattern id="sp" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#1d4ed8"/><path d="M0 0H18M0 0V18" stroke="#93c5fd" stroke-width="1.2"/></pattern>
+        </defs>
+        <circle cx="235" cy="640" r="370" fill="url(#eg)"/>
+        <g style="animation:floaty 5s ease-in-out infinite">
+          <rect x="40" y="95" width="125" height="58" fill="url(#sp)" stroke="#93c5fd"/>
+          <rect x="305" y="95" width="125" height="58" fill="url(#sp)" stroke="#93c5fd"/>
+          <rect x="165" y="118" width="12" height="12" fill="#64748b"/><rect x="293" y="118" width="12" height="12" fill="#64748b"/>
+          <rect x="177" y="70" width="116" height="110" rx="16" fill="#1e2a63" stroke="var(--ac)" stroke-width="2"/>
+          <text x="235" y="132" text-anchor="middle" font-size="40">🛰️</text>
+          <rect x="222" y="180" width="26" height="22" fill="#475569"/>
+          <circle id="sensorGlow" class="sensor-glow" cx="235" cy="222" r="30" fill="#ef4444" opacity=".9"/>
+          <circle cx="235" cy="222" r="30" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+          <circle cx="235" cy="222" r="42" fill="none" stroke="#fff" stroke-width="1" opacity=".3"><animate attributeName="r" values="32;52;32" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0;.5" dur="3s" repeatCount="indefinite"/></circle>
+          <text id="sensorEmo" x="235" y="232" text-anchor="middle" font-size="26">🔥</text>
+        </g>
+        <path d="M235 258 L235 300" stroke="#7dd3fc" stroke-width="3" class="flowdash"/>
+        <text x="235" y="326" text-anchor="middle" fill="#cfe3ff" font-size="15">Sensor quântico (magnetômetro / IR)</text>
+      </svg>
+    </div>
+    <div class="col" style="flex:1">
+      <div class="cvwrap"><canvas id="noiseCv" width="620" height="200"></canvas></div>
+      <div class="card thermo">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span class="mut">Temperatura do sensor</span><b id="tempRead" class="big-n" style="font-size:26px">300 K</b>
+        </div>
+        <input type="range" id="tempRange" min="4" max="300" value="300">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:4px">
+          <div style="flex:1"><div class="mut" style="font-size:13px;margin-bottom:4px">Qualidade do sinal</div><div class="bar"><i id="snrBar"></i></div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn on" id="modeConv">📳 Compressor mecânico</button>
+            <button class="btn" id="modePT">🌀 Pulso de tubo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px;gap:14px">
+    <div class="fact st card" data-s="1" style="flex:1"><div class="ic">🧊</div><span>Frio extremo <b class="ac-t">reduz o ruído térmico</b></span></div>
+    <div class="fact st card" data-s="2" style="flex:1"><div class="ic">📳</div><span>Compressor comum <b class="ac-t">vibra</b> e piora a medida</span></div>
+    <div class="fact st card" data-s="3" style="flex:1"><div class="ic">🌀</div><span>Pulso de tubo: <b class="ac-t">sem partes móveis</b> na ponta fria</span></div>
+  </div>
+</section>
+
+<!-- ===================== 3 · SISTEMA (Marcos) ===================== -->
+<section class="slide" id="s-system" data-who="marcos" data-topic="Descrição do sistema" data-steps="2"
+ data-notes="<b>Marcos · ~1:05</b> Três blocos em série, com vai-e-volta entre compressor e gás. Clique em cada bloco. Fechar com 2 + 2 + 1 = 5: por isso a EDO final é de 5ª ordem.">
+  <h1 class="t">3 blocos, <em>1 sistema</em></h1>
+  <p class="sub">Clique em cada bloco para ver o que ele faz.</p>
+  <svg id="sysSvg" viewBox="0 0 1160 300" style="margin:0 auto">
+    <defs>
+      <marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9fb3ff"/></marker>
+      <marker id="ahp" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f472b6"/></marker>
+    </defs>
+    <circle cx="48" cy="140" r="34" fill="rgba(56,189,248,.15)" stroke="#38bdf8" stroke-width="2"/>
+    <text x="48" y="148" text-anchor="middle" fill="#fff" font-size="22" font-style="italic" font-family="Times New Roman">v<tspan font-size="14" dy="5">c</tspan></text>
+    <text x="48" y="196" text-anchor="middle" fill="#9aa8d4" font-size="14">Tensão (V)</text>
+    <line x1="84" y1="140" x2="146" y2="140" stroke="#9fb3ff" stroke-width="3" marker-end="url(#ah)" class="flowdash"/>
+    <!-- feedback pair -->
+    <line x1="414" y1="104" x2="496" y2="104" stroke="#9fb3ff" stroke-width="3" marker-end="url(#ah)" class="flowdash"/>
+    <text x="455" y="90" text-anchor="middle" fill="#cfd8ff" font-size="15" font-style="italic">A<tspan font-size="11" dy="4">p</tspan><tspan dy="-4">·v</tspan><tspan font-size="11" dy="4">p</tspan></text>
+    <line x1="496" y1="176" x2="414" y2="176" stroke="#f472b6" stroke-width="3" marker-end="url(#ahp)" class="flowdash"/>
+    <text x="455" y="204" text-anchor="middle" fill="#f9a8d4" font-size="15" font-style="italic">−A<tspan font-size="11" dy="4">p</tspan><tspan dy="-4">·p</tspan><tspan font-size="11" dy="4">t</tspan></text>
+    <line x1="764" y1="140" x2="846" y2="140" stroke="#9fb3ff" stroke-width="3" marker-end="url(#ah)" class="flowdash"/>
+    <text x="805" y="124" text-anchor="middle" fill="#cfd8ff" font-size="15" font-style="italic">v<tspan font-size="11" dy="4">f</tspan></text>
+    <line x1="1062" y1="140" x2="1080" y2="140" stroke="#9fb3ff" stroke-width="3"/>
+    <circle cx="1118" cy="140" r="34" fill="rgba(52,211,153,.15)" stroke="#34d399" stroke-width="2"/>
+    <text x="1118" y="148" text-anchor="middle" fill="#fff" font-size="22" font-style="italic" font-family="Times New Roman">T<tspan font-size="14" dy="5">f</tspan></text>
+    <text x="1118" y="196" text-anchor="middle" fill="#9aa8d4" font-size="14">Temperatura fria</text>
+    <!-- blocks -->
+    <g class="blk" data-b="0"><rect class="bx" x="150" y="50" width="260" height="180" rx="20"/>
+      <text x="280" y="108" text-anchor="middle" font-size="38">⚙️</text>
+      <text x="280" y="148" text-anchor="middle" font-size="21" font-weight="700">Compressor Linear</text>
+      <text x="280" y="174" text-anchor="middle" font-size="14" fill="#9aa8d4">Eletromecânico</text>
+      <text x="280" y="198" text-anchor="middle" font-size="13" fill="#7dd3fc">massa · mola · amortecedor</text>
+      <g class="ord"><circle cx="404" cy="52" r="20" fill="#38bdf8"/><text x="404" y="59" text-anchor="middle" fill="#04061a" font-weight="800" font-size="18" font-family="Orbitron">2ª</text></g></g>
+    <g class="blk" data-b="1"><rect class="bx" x="500" y="50" width="260" height="180" rx="20"/>
+      <text x="630" y="108" text-anchor="middle" font-size="38">🌬️</text>
+      <text x="630" y="148" text-anchor="middle" font-size="21" font-weight="700">Coluna de Hélio</text>
+      <text x="630" y="174" text-anchor="middle" font-size="14" fill="#9aa8d4">Acústico / Fluido</text>
+      <text x="630" y="198" text-anchor="middle" font-size="13" fill="#7dd3fc">inércia · compressibilidade</text>
+      <g class="ord"><circle cx="754" cy="52" r="20" fill="#a78bfa"/><text x="754" y="59" text-anchor="middle" fill="#04061a" font-weight="800" font-size="18" font-family="Orbitron">2ª</text></g></g>
+    <g class="blk" data-b="2"><rect class="bx" x="850" y="50" width="212" height="180" rx="20"/>
+      <text x="956" y="108" text-anchor="middle" font-size="38">🧊</text>
+      <text x="956" y="148" text-anchor="middle" font-size="21" font-weight="700">Regenerador</text>
+      <text x="956" y="174" text-anchor="middle" font-size="14" fill="#9aa8d4">Térmico poroso</text>
+      <text x="956" y="198" text-anchor="middle" font-size="13" fill="#7dd3fc">capacitância térmica</text>
+      <g class="ord"><circle cx="1056" cy="52" r="20" fill="#fbbf24"/><text x="1056" y="59" text-anchor="middle" fill="#04061a" font-weight="800" font-size="18" font-family="Orbitron">1ª</text></g></g>
+    <circle r="5" fill="#fff"><animateMotion dur="1.6s" repeatCount="indefinite" path="M84,140 L146,140"/></circle>
+    <circle r="5" fill="#fff"><animateMotion dur="1.6s" repeatCount="indefinite" path="M414,104 L496,104"/></circle>
+    <circle r="5" fill="#f472b6"><animateMotion dur="1.6s" repeatCount="indefinite" path="M496,176 L414,176"/></circle>
+    <circle r="5" fill="#fff"><animateMotion dur="1.6s" repeatCount="indefinite" path="M764,140 L846,140"/></circle>
+  </svg>
+  <div class="card ac" id="sysInfo" style="min-height:108px;margin-top:6px;display:flex;align-items:center;gap:22px"></div>
+  <div class="sumbar st" data-s="2" style="margin-top:16px">
+    <div class="n" style="border-color:#38bdf8">2</div>+<div class="n" style="border-color:#a78bfa">2</div>+<div class="n" style="border-color:#fbbf24">1</div>=<div class="n res">5</div>
+    <span style="font:600 18px Inter;color:var(--mut);margin-left:10px">5 armazenadores de energia → EDO de <b class="ac-t">5ª ordem</b></span>
+  </div>
+</section>
+
+<!-- ===================== 4 · VARIÁVEIS (Marcos) ===================== -->
+<section class="slide" id="s-vars" data-who="marcos" data-topic="Tradução de variáveis e parâmetros" data-steps="0"
+ data-notes="<b>Marcos · ~2:00</b> Dicionário rápido: 1 entrada, 5 estados, 11 constantes. Destacar v_f: é vazão volumétrica em m³/s, não velocidade em m/s. Passar a palavra ao Leonardo.">
+  <h1 class="t">Dicionário <em>da missão</em></h1>
+  <div class="tabs" id="varTabs"></div>
+  <div class="vgrid" id="varGrid"></div>
+  <div class="callout" id="varCall">⚠️ <b>v<sub>f</sub></b> é <b>vazão volumétrica</b> (m³/s) — por isso se compara direto com <b>A<sub>p</sub>·v<sub>p</sub></b> (m²·m/s = m³/s).</div>
+</section>
+
+<!-- ===================== 5 · EQUAÇÕES (Leonardo) ===================== -->
+<section class="slide" id="s-eqs" data-who="leo" data-topic="As 5 equações fundamentais" data-steps="6"
+ data-notes="<b>Leonardo · 0:00</b> Avançar com → : cada clique revela uma equação e as cores mostram o papel físico de cada termo. No fim, o objetivo: H(s) = T_f(s)/V_c(s). Você também pode clicar nas equações.">
+  <h1 class="t">As <em>5 equações</em> fundamentais</h1>
+  <div class="row grow" style="margin-top:6px">
+    <div class="eqlist" id="eqList"></div>
+    <div class="eqmain">
+      <div class="card ac eqbig" id="eqBig"></div>
+      <div class="terms" id="eqTerms"></div>
+      <div class="read" id="eqRead"></div>
+    </div>
+  </div>
+  <div class="goal st" data-s="6" style="margin-top:8px"><span class="tag">OBJETIVO</span> Função de transferência: $H(s)=\dfrac{T_f(s)}{V_c(s)}$ <span class="mut" style="font-size:16px">(condições iniciais nulas)</span></div>
+</section>
+
+<!-- ===================== 6 · PASSO 1 (Leonardo) ===================== -->
+<section class="slide deriv" id="s-p1" data-who="leo" data-topic="Dedução · Passo 1" data-steps="6" data-cross="pt,vp"
+ data-notes="<b>Leonardo · ~1:20</b> Estratégia de trás para frente. Passo 1: Eq. 3 derivada + Eq. 4 eliminam p_t; Eq. 2 troca v_p por dx_p/dt. Resultado: v_f ligado a x_p.">
+  <h1 class="t">Passo 1 · eliminar <em>p<sub>t</sub></em> e <em>v<sub>p</sub></em></h1>
+  <div class="varbar"></div>
+  <div class="lines">
+    <div class="line st" data-s="1"><span class="tag tg">Eq. (3)</span>$$L_f\dot v_f+R_fv_f=A_pp_t$$</div>
+    <div class="line st" data-s="2"><span class="tag tg">derivar em t</span>$$L_f\ddot v_f+R_f\dot v_f=A_p\,\dot p_t$$</div>
+    <div class="line st" data-s="3"><span class="tag tg">Eq. (4)</span>$$\dot p_t=\frac{A_pv_p-v_f}{C_f}$$</div>
+    <div class="line st" data-s="4"><span class="tag tg">substituir</span>$$L_f\ddot v_f+R_f\dot v_f=A_p\,\frac{A_pv_p-v_f}{C_f}$$</div>
+    <div class="line st" data-s="5"><span class="tag tg">× C<sub>f</sub></span>$$C_fL_f\ddot v_f+C_fR_f\dot v_f=A_p^2v_p-A_pv_f$$</div>
+    <div class="line st" data-s="6"><span class="tag tg">Eq. (2): v<sub>p</sub>=ẋ<sub>p</sub></span>$$A_p^2\,\dot x_p=C_fL_f\ddot v_f+C_fR_f\dot v_f+A_pv_f$$<span class="note">v<sub>f</sub> ↔ x<sub>p</sub> diretamente</span></div>
+  </div>
+</section>
+
+<!-- ===================== 7 · PASSO 2 (Leonardo) ===================== -->
+<section class="slide deriv" id="s-p2" data-who="leo" data-topic="Dedução · Passo 2" data-steps="4" data-cross="pt,vp"
+ data-notes="<b>Leonardo · ~2:15</b> Passo 2: na dinâmica do pistão (Eq. 1) trocamos v_p por dx_p/dt e A_p p_t pela Eq. 3. Isolamos K_e v_c. Passar para o Vinicius.">
+  <h1 class="t">Passo 2 · a <em>dinâmica do pistão</em> sem p<sub>t</sub></h1>
+  <div class="varbar"></div>
+  <div class="lines" style="justify-content:center;gap:14px">
+    <div class="line st" data-s="1"><span class="tag tg">Eq. (1)</span>$$M_p\dot v_p+B_pv_p+K_px_p=K_ev_c-A_pp_t$$</div>
+    <div class="line st" data-s="2"><span class="tag tg">Eq. (2)</span>$$v_p=\dot x_p\;\Rightarrow\;\dot v_p=\ddot x_p$$</div>
+    <div class="line st" data-s="3"><span class="tag tg">Eq. (3)</span>$$A_pp_t=L_f\dot v_f+R_fv_f$$</div>
+    <div class="line st" data-s="4"><span class="tag tg">isolar K<sub>e</sub>v<sub>c</sub></span>$$K_ev_c=M_p\ddot x_p+B_p\dot x_p+K_px_p+L_f\dot v_f+R_fv_f$$<span class="note">a entrada agora depende só de x<sub>p</sub> e v<sub>f</sub></span></div>
+  </div>
+</section>
+
+<!-- ===================== 8 · PASSO 3 (Vinicius) ===================== -->
+<section class="slide deriv" id="s-p3" data-who="vini" data-topic="Dedução · Passo 3" data-steps="5" data-cross="pt,vp"
+ data-notes="<b>Vinicius · 0:00</b> Notação operacional D = d/dt. Derivar vira multiplicar por D. Define P(D), de 2ª ordem, e já calculamos o valor numérico.">
+  <h1 class="t">Passo 3 · o operador <em>D = d/dt</em></h1>
+  <div class="varbar"></div>
+  <div class="lines">
+    <div class="line st" data-s="1"><span class="tag tg">notação</span>$$D\equiv\frac{d}{dt}\,,\qquad D^2\equiv\frac{d^2}{dt^2}$$<span class="note">derivar = multiplicar por D</span></div>
+    <div class="line st" data-s="2"><span class="tag tg">resultado do Passo 1</span>$$A_p^2\,D\,x_p=\left(L_fC_fD^2+R_fC_fD+A_p\right)v_f$$</div>
+    <div class="line st" data-s="3"><span class="tag tg">define P(D)</span>$$P(D)=L_fC_fD^2+R_fC_fD+A_p\;\Rightarrow\;P(D)\,v_f=A_p^2\,D\,x_p$$</div>
+    <div class="line st" data-s="4"><span class="tag tg">numérico</span>$$P(D)=0{,}0004\,D^2+0{,}0096\,D+0{,}05$$<span class="note">L<sub>f</sub>=0,5 · C<sub>f</sub>=8·10⁻⁴ · R<sub>f</sub>=12 · A<sub>p</sub>=0,05</span></div>
+  </div>
+  <div class="row center st" data-s="5" style="gap:18px;margin-top:18px;font-size:24px">
+    <span class="card ac" style="padding:12px 30px;font:700 26px Segoe UI">v<sub>f</sub> · P(D)</span><span class="ac-t">━━▶</span>
+    <span class="chip ac" style="font-size:22px"><span>A<sub>p</sub>² · D x<sub>p</sub></span></span>
+  </div>
+</section>
+
+<!-- ===================== 9 · PASSO 4 (Vinicius) ===================== -->
+<section class="slide deriv" id="s-p4" data-who="vini" data-topic="Dedução · Passo 4" data-steps="6" data-cross="pt,vp,vf"
+ data-notes="<b>Vinicius · ~0:50</b> Aplicamos P(D) na equação do passo 2. Operadores lineares com coeficientes constantes comutam, então P(D)v_f volta a ser A_p² D x_p. Resultado: Q(D) de 4ª ordem.">
+  <h1 class="t">Passo 4 · eliminar <em>v<sub>f</sub></em> e construir <em>Q(D)</em></h1>
+  <div class="varbar"></div>
+  <div class="lines" style="gap:5px">
+    <div class="line st" data-s="1"><span class="tag tg">passo 2 com D</span>$$\left(M_pD^2+B_pD+K_p\right)x_p=K_ev_c-\left(L_fD+R_f\right)v_f$$</div>
+    <div class="line st" data-s="2"><span class="tag tg">aplicar P(D)</span>$$P\left(M_pD^2+B_pD+K_p\right)x_p=K_e\,P\,v_c-P\left(L_fD+R_f\right)v_f$$</div>
+    <div class="line st" data-s="3"><span class="tag tg">comutar operadores</span>$$P\,(L_fD+R_f)\,v_f=(L_fD+R_f)\underbrace{P\,v_f}_{A_p^2Dx_p}$$</div>
+    <div class="line st" data-s="4"><span class="tag tg">agrupar x<sub>p</sub></span>$$\left[P\left(M_pD^2+B_pD+K_p\right)+A_p^2D\left(L_fD+R_f\right)\right]x_p=K_e\,P\,v_c$$</div>
+    <div class="line st" data-s="5"><span class="tag tg">define Q(D)</span>$$Q(D)\,x_p=K_e\,P(D)\,v_c\qquad(Q:\ \text{ordem }4)$$</div>
+  </div>
+  <div class="qchips st" data-s="6" style="margin-top:10px">
+    <div class="qc">q₄<b>0,00048</b></div><div class="qc">q₃<b>0,01472</b></div><div class="qc">q₂<b>0,73805</b></div><div class="qc">q₁<b>14,83</b></div><div class="qc">q₀<b>75</b></div>
+    <div class="qc" style="border-color:transparent;background:none;align-self:center;font-size:20px">$Q(D)=q_4D^4+\dots+q_0$</div>
+  </div>
+</section>
+
+<!-- ===================== 10 · PASSO 5 (Vinicius) ===================== -->
+<section class="slide deriv" id="s-p5" data-who="vini" data-topic="Dedução · Passo 5" data-steps="6" data-cross="pt,vp,vf,xp"
+ data-notes="<b>Vinicius · ~1:35</b> Acoplamos a Eq. 5: aplicar P(D), depois Q(D). P(D) aparece nos dois lados e cancela. Surge a EDO de 5ª ordem com d1 = 3,125.">
+  <h1 class="t">Passo 5 · acoplar o calor e <em>eliminar x<sub>p</sub></em></h1>
+  <div class="varbar"></div>
+  <div class="lines" style="gap:5px;flex:none">
+    <div class="line st" data-s="1"><span class="tag tg">Eq. (5)</span>$$\left(C_{th}D+H_r\right)T_f=K_{term}\,v_f$$</div>
+    <div class="line st" data-s="2"><span class="tag tg">× P(D)</span>$$P\left(C_{th}D+H_r\right)T_f=K_{term}A_p^2\,D\,x_p$$</div>
+    <div class="line st" data-s="3"><span class="tag tg">× Q(D)</span>$$Q\,P\left(C_{th}D+H_r\right)T_f=K_{term}A_p^2\,D\,K_e\,P\,v_c$$</div>
+    <div class="line st" data-s="4"><span class="tag tg">cancela P(D)</span>$$Q\,\textcolor{#f87171}{\cancel{P}}\left(C_{th}D+H_r\right)T_f=K_eA_p^2K_{term}\,D\,\textcolor{#f87171}{\cancel{P}}\,v_c$$</div>
+    <div class="line st" data-s="5"><span class="tag tg">resultado</span>$$\left(C_{th}D+H_r\right)Q(D)\,T_f=d_1\,D\,v_c$$<span class="note">d₁ = 5·(0,05)²·250 = <b>3,125</b></span></div>
+  </div>
+  <div class="card ac st" data-s="6" style="margin-top:10px;padding:8px 16px">
+    <div class="tag" style="margin-bottom:2px">EDO DE 5ª ORDEM</div>
+    $$0{,}0048\,T_f^{(5)}+0{,}14792\,T_f^{(4)}+7{,}40258\,T_f^{(3)}+149{,}407075\,\ddot T_f+772{,}245\,\dot T_f+112{,}5\,T_f=3{,}125\,\dot v_c$$
+  </div>
+</section>
+
+<!-- ===================== 11 · PASSO 6 (Vinicius) ===================== -->
+<section class="slide deriv" id="s-p6" data-who="vini" data-topic="Dedução · Passo 6" data-steps="3" data-cross="pt,vp,vf,xp"
+ data-notes="<b>Vinicius · ~2:20</b> Laplace com condições iniciais nulas: d^n/dt^n vira s^n. Isolamos T_f(s)/V_c(s) e chegamos à Função de Transferência H(s). Passar para o Rafael.">
+  <h1 class="t">Passo 6 · Laplace e <em>H(s)</em></h1>
+  <div class="varbar"></div>
+  <div class="col grow" style="justify-content:center;align-items:center;gap:26px">
+    <div class="col st" data-s="1" style="align-items:center;gap:10px;width:540px">
+      <div class="card ac" style="width:100%;display:flex;align-items:center;justify-content:center;gap:28px;font-size:32px;padding:24px 32px">
+        <span>$\dfrac{d^n}{dt^n}$</span><span class="ac-t" style="font-size:38px">⟶</span><span>$s^n$</span>
+      </div>
+      <div class="mut" style="font-size:17px;text-align:center">condições iniciais nulas · D → s</div>
+    </div>
+    <div class="line st" data-s="2" style="justify-content:center;font-size:25px;width:100%">$$\left(0{,}0048s^5+0{,}14792s^4+7{,}40258s^3+149{,}407075s^2+772{,}245s+112{,}5\right)T_f(s)=3{,}125\,s\,V_c(s)$$</div>
+    <div class="card ac st" data-s="3" style="width:100%;padding:18px 20px;font-size:24px;text-align:center">
+      <div class="tag" style="margin-bottom:8px">FUNÇÃO DE TRANSFERÊNCIA</div>
+      $$H(s)=\frac{T_f(s)}{V_c(s)}=\frac{3{,}125\,s}{0{,}0048s^5+0{,}14792s^4+7{,}40258s^3+149{,}407075s^2+772{,}245s+112{,}5}$$
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 12 · BRIOT-RUFFINI (Rafael) ===================== -->
+<section class="slide" id="s-briot" data-who="rafa" data-topic="Cálculo analítico-numérico" data-steps="7"
+ data-notes="<b>Rafael · 0:00</b> Antes do computador, achamos as raízes à mão. Zero: 3,125 s = 0. Primeiro polo vem do fator térmico: 10 s + 1,5 = 0. Briot-Ruffini: avançar coluna a coluna; o resto zero confirma a raiz.">
+  <h1 class="t">Zero e 1º polo · <em>Briot-Ruffini</em></h1>
+  <div class="row grow" style="margin-top:8px">
+    <div class="col" style="width:300px">
+      <div class="card ac rise" style="--i:0"><div class="tag">ZERO</div><div style="font-size:24px;margin-top:8px">$3{,}125\,s=0\Rightarrow$ <b class="ac-t">$z_1=0$</b></div></div>
+      <div class="card ac rise" style="--i:1"><div class="tag">1º POLO</div><div style="font-size:24px;margin-top:8px">$10s+1{,}5=0\Rightarrow$ <b class="ac-t">$p_1=-0{,}15$</b></div></div>
+      <div class="card rise mut" style="--i:2;font-size:16px">Dividir o denominador por <b class="ac-t">(s + 0,15)</b>: o polinômio cai de grau 5 para 4.</div>
+    </div>
+    <div class="col" style="flex:1">
+      <table class="bt" id="briotTbl"></table>
+      <div class="st" data-s="7"><div class="verdict ok">✓ Resto = 0 ⇒ p₁ é raiz exata</div></div>
+      <div class="st" data-s="7" style="font-size:22px">$$10\,Q(s)=0{,}0048s^4+0{,}1472s^3+7{,}3805s^2+148{,}3s+750$$</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 13 · NEWTON (Rafael) ===================== -->
+<section class="slide" id="s-newton" data-who="rafa" data-topic="Cálculo analítico-numérico" data-steps="4"
+ data-notes="<b>Rafael · ~1:00</b> Normalizamos e aplicamos Newton-Raphson com dois chutes (-16 e -8). Clique em Iterar e veja a tangente levar ao zero. Depois Briot duas vezes e Bhaskara dão o par complexo.">
+  <h1 class="t">Polos restantes · <em>Newton</em> e <em>Bhaskara</em></h1>
+  <div class="row grow" style="margin-top:6px">
+    <div class="col" style="width:620px">
+      <div class="cvwrap"><canvas id="newtonCv" width="620" height="330"></canvas></div>
+      <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn" id="nw16">s₀ = −16</button><button class="btn" id="nw8">s₀ = −8</button>
+        <button class="btn on" id="nwStep">Iterar ▶</button><button class="btn" id="nwAuto">▶▶ Auto</button><button class="btn" id="nwReset">↺</button>
+        <span class="mut" id="nwInfo" style="font:500 14px 'Cascadia Mono',Consolas,monospace;margin-left:6px"></span>
+      </div>
+    </div>
+    <div class="col" style="flex:1;gap:10px">
+      <div class="card st" data-s="1"><span class="tag">1 · NORMALIZAR ÷ 0,0048</span><div style="font-size:19px;margin-top:6px">$f(s)=s^4+30{,}67s^3+1537{,}6s^2+30895{,}8s+156250$</div></div>
+      <div class="card st" data-s="2"><span class="tag">2 · NEWTON-RAPHSON</span><div style="font-size:21px;margin-top:6px">$s_{n+1}=s_n-\dfrac{f(s_n)}{f'(s_n)}$</div>
+        <div class="row" style="gap:8px;margin-top:8px"><span class="chip ac">p₂ ≈ −16,39</span><span class="chip ac">p₃ ≈ −7,61</span></div></div>
+      <div class="card st" data-s="3"><span class="tag">3 · BRIOT-RUFFINI × 2</span><div style="font-size:21px;margin-top:6px">$s^2+6{,}67\,s+1252{,}84=0$</div></div>
+      <div class="card ac st" data-s="4"><span class="tag">4 · BHASKARA</span><div style="font-size:19px;margin-top:6px">$\Delta=6{,}67^2-4(1252{,}84)<0$</div>
+        <div style="font-size:24px;margin-top:4px" class="ac-t">$p_{4,5}=-3{,}33\pm j\,35{,}24$</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 14 · DIRETRIZ (Rafael) ===================== -->
+<section class="slide" id="s-diretriz" data-who="rafa" data-topic="Objetivo computacional" data-steps="4"
+ data-notes="<b>Rafael · ~1:55</b> O programa Projeto5.py é genérico: recebe b e a de qualquer H(s) racional e entrega as três saídas exigidas. Mostrar as opções de linha de comando.">
+  <h1 class="t">Um programa para <em>qualquer H(s)</em></h1>
+  <div class="row grow" style="align-items:center;gap:16px">
+    <div class="card ac" style="width:370px">
+      <span class="tag">ENTRADA</span>
+      <div style="font-size:23px;margin:12px 0">$H(s)=\dfrac{\sum_j b_js^j}{\sum_i a_is^i}$</div>
+      <pre class="code"><span class="g">b</span> = [3.125, 0.0]
+<span class="g">a</span> = [0.0048, 0.14792,
+     7.40258, 149.407075,
+     772.245, 112.5]</pre>
+      <div class="mut" style="font-size:14px;margin-top:8px">ordem decrescente de potências de s</div>
+    </div>
+    <div class="st center" data-s="1" style="width:200px;display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="font-size:70px;animation:spin 8s linear infinite;display:inline-block">⚙️</div>
+      <code class="k">Projeto5.py</code><span class="mut" style="font-size:13px">numpy · matplotlib</span>
+      <div class="ac-t" style="font-size:30px;animation:nudge 1.4s infinite">⟶</div>
+    </div>
+    <div class="col st" data-s="2" style="flex:1;gap:12px">
+      <div class="card ac" style="display:flex;gap:16px;align-items:center"><span class="big-n ac-t" style="font-size:34px">1</span><div><b>Causalidade e estabilidade</b><div class="mut" style="font-size:15px">BIBO no domínio s</div></div></div>
+      <div class="card ac" style="display:flex;gap:16px;align-items:center"><span class="big-n ac-t" style="font-size:34px">2</span><div><b>Diagrama no plano s</b><div class="mut" style="font-size:15px">polos × · zeros ○ · eixo jω · RDC</div></div></div>
+      <div class="card ac" style="display:flex;gap:16px;align-items:center"><span class="big-n ac-t" style="font-size:34px">3</span><div><b>Polos, zeros e RDC</b><div class="mut" style="font-size:15px">listagem completa no terminal</div></div></div>
+    </div>
+  </div>
+  <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+</section>
+
+<!-- ===================== 15 · ESTRUTURA (Rafael) ===================== -->
+<section class="slide" id="s-estrutura" data-who="rafa" data-topic="Estrutura do script" data-steps="3"
+ data-notes="<b>Rafael · ~2:25</b> Quatro blocos modulares. Clique em analisar_sistema e arraste o slider: a RDC causal é o semiplano à direita do polo mais à direita; se contém jω, é estável. Passar para o Rian.">
+  <h1 class="t">Como o script <em>funciona</em></h1>
+  <div class="pipe" style="margin-top:6px" id="pipe"></div>
+  <div class="card ac grow" id="modDetail" style="margin-top:16px;display:flex;gap:26px;align-items:center"></div>
+</section>
+
+<!-- ===================== 16 · RESULTADOS (Rian) ===================== -->
+<section class="slide" id="s-result" data-who="rian" data-topic="Resultados obtidos" data-steps="3"
+ data-notes="<b>Rian · 0:00</b> A função de transferência oficial validada pela dedução, pelo cálculo analítico e pelo script. Três conclusões: causal, RDC à direita de -0,15 e estável BIBO.">
+  <h1 class="t">Resultado: <em>a função de transferência</em></h1>
+  <div class="card ac" style="margin-top:8px;padding:20px 18px;font-size:30px">
+    $$H(s)=\frac{3{,}125\,s}{0{,}0048s^5+0{,}14792s^4+7{,}40258s^3+149{,}407075s^2+772{,}245s+112{,}5}$$
+  </div>
+  <div class="row" style="margin-top:14px;gap:14px">
+    <pre class="code" style="flex:1"><span class="g">b</span> = [3.125, 0.0]            <span class="mut"># grau m = 1</span>
+<span class="g">a</span> = [0.0048, 0.14792, 7.40258, 149.407075, 772.245, 112.5]   <span class="mut"># grau n = 5</span></pre>
+  </div>
+  <div class="row grow" style="margin-top:14px;gap:16px;align-items:stretch">
+    <div class="card ac st center" data-s="1" style="flex:1;display:flex;flex-direction:column;gap:8px;text-align:center"><div style="font-size:40px">🛰️</div><div class="verdict ok">CAUSAL</div><div class="mut" style="font-size:15px">realização física</div></div>
+    <div class="card ac st center" data-s="2" style="flex:1;display:flex;flex-direction:column;gap:8px;text-align:center"><div style="font-size:40px">📍</div><div style="font:700 22px Orbitron" class="ac-t">Re(s) &gt; −0,15</div><div class="mut" style="font-size:15px">RDC · polo mais à direita: p₁</div></div>
+    <div class="card ac st center" data-s="3" style="flex:1;display:flex;flex-direction:column;gap:8px;text-align:center"><div style="font-size:40px">✅</div><div class="verdict ok">ESTÁVEL · BIBO</div><div class="mut" style="font-size:15px">5 polos no semiplano esquerdo</div></div>
+  </div>
+</section>
+
+<!-- ===================== 17 · PLANO S (Rian) ===================== -->
+<section class="slide" id="s-plano" data-who="rian" data-topic="Resultados obtidos" data-steps="2"
+ data-notes="<b>Rian · ~0:45</b> Passe o mouse sobre os polos: cada um pertence a um subsistema. Avance para mostrar a RDC (verde) e confirmar que o eixo jω está dentro dela. Use o botão de zoom para ver p1 perto da origem.">
+  <h1 class="t">Plano <em>s</em> · polos, zero e RDC</h1>
+  <div class="row grow" style="margin-top:6px">
+    <div class="col" style="gap:8px">
+      <div class="cvwrap"><canvas id="planeCv" width="700" height="470"></canvas></div>
+    </div>
+    <div class="col" style="flex:1;gap:10px">
+      <div class="row" style="gap:8px"><button class="btn on" id="zoomOff">Plano completo</button><button class="btn" id="zoomOn">🔍 Zoom na origem</button></div>
+      <div id="poleList" class="col" style="gap:6px"></div>
+      <div class="card ac" id="poleInfo" style="min-height:112px;font-size:16px"></div>
+      <div class="st" data-s="2"><div class="verdict ok">jω ∈ RDC ⇒ ESTÁVEL</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 18 · INCONSISTÊNCIAS (Rian) ===================== -->
+<section class="slide" id="s-incons" data-who="rian" data-topic="Inconsistências" data-steps="3"
+ data-notes="<b>Rian · ~1:35</b> Três inconsistências do enunciado, previstas na observação do próprio documento: (1) A_p na Eq. 3; (2) erro de transcrição em c3; (3) unidade de K_term.">
+  <h1 class="t">Inconsistências <em>encontradas</em></h1>
+  <p class="sub">O enunciado já avisava: “possíveis inconsistências na EDO e constantes”.</p>
+  <div class="row grow" style="gap:18px">
+    <div class="card icard st" data-s="1">
+      <div class="ico">⚖️</div><h3>A<sub>p</sub> na Eq. (3)</h3>
+      <div class="vs"><span class="pill g">com A<sub>p</sub><br><small>adotado · validado</small></span><span class="pill r">sem A<sub>p</sub><br><small>constantes do enunciado</small></span></div>
+      <div class="mut" style="font-size:16px">Coeficientes mudam, mas a estabilidade não.</div>
+      <span class="chip ac">mesma RDC: Re(s) &gt; −0,15</span>
+    </div>
+    <div class="card icard st" data-s="2">
+      <div class="ico">🧮</div><h3>Erro de transcrição em c<sub>3</sub></h3>
+      <div class="vs"><span class="pill r">enunciado<br><b>0,924455</b></span><span class="pill g">dedução<br><b>7,40258</b></span></div>
+      <div class="mut" style="font-size:16px">O valor errado cria <b class="bad">falsa instabilidade</b> (polos no semiplano direito).</div>
+    </div>
+    <div class="card icard st" data-s="3">
+      <div class="ico">📏</div><h3>Unidade de K<sub>term</sub></h3>
+      <div class="vs"><span class="pill r">K/(m³/s)</span><span class="pill g">W/(m³/s)<br><small>= J/m³</small></span></div>
+      <div class="mut" style="font-size:16px">Eq. (5) é potência (W). Corrige a homogeneidade; não altera os cálculos.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 19 · COMPARATIVO (Rian) ===================== -->
+<section class="slide" id="s-comp" data-who="rian" data-topic="Comparativo analítico" data-steps="3"
+ data-notes="<b>Rian · ~2:15</b> Cenário 1 e 2 estáveis com a mesma RDC; cenário 3 instável por causa de c3. Se houver tempo, abrir o Laboratório e testar coeficientes ao vivo.">
+  <div style="display:flex;align-items:center;gap:16px"><h1 class="t" style="flex:1">Comparativo <em>no plano s</em></h1><button class="btn" id="openLab">🔬 Laboratório</button></div>
+  <div class="row grow" id="scnRow" style="gap:14px;margin-top:8px"></div>
+  <div class="card ac st" data-s="3" style="margin-top:10px;padding:10px 18px;font-size:17px">🔑 Com ou sem A<sub>p</sub>: <b class="ok">mesma RDC e mesma estabilidade</b>. A instabilidade vem <b class="bad">somente do erro em c<sub>3</sub></b>.</div>
+  <div class="modal" id="lab">
+    <div style="display:flex;align-items:center"><h1 class="t" style="flex:1">🔬 Laboratório · <em>Projeto5.py</em> no navegador</h1><button class="btn" id="closeLab">✕ Fechar</button></div>
+    <div class="row" style="gap:20px;flex:1;min-height:0">
+      <div class="col" style="width:520px">
+        <label class="mut">b (numerador, ordem decrescente)</label><input class="txt" id="labB" value="3.125 0">
+        <label class="mut">a (denominador)</label><input class="txt" id="labA" value="0.0048 0.14792 7.40258 149.407075 772.245 112.5">
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-pre="0">Oficial</button><button class="btn" data-pre="1">Sem A<sub>p</sub></button><button class="btn" data-pre="2">Enunciado c₃</button><button class="btn" data-pre="3">1/(s²+3s+2)</button><button class="btn" data-pre="4">oscilador</button></div>
+        <div id="labOut" class="card ac" style="font:500 14px/1.6 'Cascadia Mono',Consolas,monospace;flex:1;overflow:auto"></div>
+      </div>
+      <div class="cvwrap" style="height:fit-content"><canvas id="labCv" width="600" height="440"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 20 · FIM (Rian) ===================== -->
+<section class="slide" id="s-fim" data-who="rian" data-topic="Conclusão" data-steps="4"
+ data-notes="<b>Rian · ~2:45</b> Fechamento: o que aprendemos e agradecimento. Abrir para perguntas.">
+  <div class="grow center" style="display:flex;flex-direction:column;gap:22px;text-align:center">
+    <div style="font-size:84px;animation:floaty 4s ease-in-out infinite">🚀</div>
+    <h1 class="t" style="font-size:46px">Missão <em>cumprida</em></h1>
+    <div class="fimgrid">
+      <div class="card ac st" data-s="1"><div style="font-size:34px">🧩</div><b>5ª ordem</b><div class="mut" style="font-size:15px">2 + 2 + 1 armazenadores</div></div>
+      <div class="card ac st" data-s="2"><div style="font-size:34px">∑</div><b>H(s) em 6 passos</b><div class="mut" style="font-size:15px">dedução literal e numérica</div></div>
+      <div class="card ac st" data-s="3"><div style="font-size:34px">💻</div><b>Script genérico</b><div class="mut" style="font-size:15px">polos, zeros e RDC</div></div>
+      <div class="card ac st" data-s="4"><div style="font-size:34px">✅</div><b>Causal e estável</b><div class="mut" style="font-size:15px">RDC: Re(s) &gt; −0,15</div></div>
+    </div>
+    <div style="font:700 28px Orbitron;margin-top:6px" class="ac-t">Obrigado! Perguntas?</div>
+    <div class="mut">Marcos · Leonardo · Vinicius · Rafael · Rian</div>
+  </div>
+</section>
+<style>@keyframes floaty{50%{transform:translateY(-10px)}}</style>
+
+</div></div>
+
+<div id="notes"></div>
+<div id="overview"><h2>🌌 Mapa da missão — clique para saltar</h2><div id="ovgrid"></div></div>
+<div id="hud">
+  <div id="pcs" style="display:flex;gap:6px"></div>
+  <div id="dots"></div>
+  <span class="hints">← → navegar · N notas · O mapa · T timer · P pausar · R zerar · F tela cheia</span>
+  <span id="cnt" style="font:600 12px Orbitron;min-width:54px;text-align:right"></span>
+  <button id="bPrev">◀</button><button id="bNext">▶</button><button id="bFs">⛶</button>
+</div>
+<script>
+/*PURE-START*/
+const cadd=(a,b)=>({re:a.re+b.re,im:a.im+b.im}),csub=(a,b)=>({re:a.re-b.re,im:a.im-b.im}),
+  cmul=(a,b)=>({re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re}),
+  cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im||1e-300;return{re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d}};
+function trimC(c,tol=1e-12){let i=0;while(i<c.length-1&&Math.abs(c[i])<=tol)i++;return c.slice(i)}
+function polyRoots(coef){
+  let c=trimC(coef).slice(),nz=0;
+  while(c.length>1&&Math.abs(c[c.length-1])<=1e-12){c.pop();nz++}
+  const out=[];for(let i=0;i<nz;i++)out.push({re:0,im:0});
+  const n=c.length-1;if(n<1)return out;
+  const a=c.map(v=>v/c[0]);const R=Math.pow(Math.abs(a[n]),1/n)||1;
+  const z=[];for(let k=0;k<n;k++){const ang=2*Math.PI*k/n+0.4;z.push({re:R*Math.cos(ang),im:R*Math.sin(ang)})}
+  const ev=x=>{let p={re:1,im:0};for(let i=1;i<=n;i++)p=cadd(cmul(p,x),{re:a[i],im:0});return p};
+  for(let it=0;it<6000;it++){let md=0;
+    for(let i=0;i<n;i++){let den={re:1,im:0};for(let j=0;j<n;j++)if(j!==i)den=cmul(den,csub(z[i],z[j]));
+      const dz=cdiv(ev(z[i]),den);z[i]=csub(z[i],dz);md=Math.max(md,Math.hypot(dz.re,dz.im))}
+    if(md<1e-13*(1+R))break}
+  return out.concat(z.map(p=>({re:p.re,im:Math.abs(p.im)<1e-7*Math.max(1,Math.abs(p.re))?0:p.im})));
+}
+function sortRoots(r){return r.slice().sort((p,q)=>(q.re-p.re)||(Math.abs(q.im)-Math.abs(p.im))||(q.im-p.im))}
+function analyze(b,a,tol=1e-9){
+  const bc=trimC(b),ac=trimC(a);
+  if(ac.length===1&&Math.abs(ac[0])<=tol)throw new Error('A(s) não pode ser nulo');
+  const m=(bc.length===1&&Math.abs(bc[0])<=tol)?0:bc.length-1,n=ac.length-1;
+  const zeros=m>0?sortRoots(polyRoots(bc)):[],polos=n>0?sortRoots(polyRoots(ac)):[];
+  let sigma=null,stable,status,why,inclJw;
+  if(!polos.length){stable=true;inclJw=true;status='ESTÁVEL (BIBO)';why='Sem polos finitos: RDC é todo o plano s.'}
+  else{
+    sigma=Math.max(...polos.map(p=>p.re));inclJw=sigma<-tol;
+    if(polos.every(p=>p.re<-tol)){stable=true;status='ESTÁVEL (BIBO)';why=`Todos os ${n} polos com Re<0 (SPE). A RDC contém o eixo jω.`}
+    else if(polos.some(p=>p.re>tol)){stable=false;status='INSTÁVEL';why=`${polos.filter(p=>p.re>tol).length} polo(s) no SPD. A RDC não contém jω.`}
+    else{stable=false;const pj=polos.filter(p=>Math.abs(p.re)<=tol);let rep=false;
+      for(let i=0;i<pj.length;i++)for(let j=i+1;j<pj.length;j++)if(Math.hypot(pj[i].re-pj[j].re,pj[i].im-pj[j].im)<1e-5)rep=true;
+      status=rep?'INSTÁVEL':'MARGINALMENTE ESTÁVEL';why=rep?'Polos repetidos sobre jω.':'Polo simples sobre jω: RDC aberta não contém jω.'}
+  }
+  return{b:bc,a:ac,m,n,zeros,polos,sigma,stable,status,why,inclJw};
+}
+/*PURE-END*/
+
+const T=String.raw;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const MINUS='−';
+const fx=(x,d=2)=>{const s=(Math.abs(x)<0.5*Math.pow(10,-d)?0:x).toFixed(d).replace('.',',');return s.startsWith('-')?MINUS+s.slice(1):s};
+const fc=(p,d=2)=>p.im===0?fx(p.re,d):`${fx(p.re,d)} ${p.im>0?'+':MINUS} ${fx(Math.abs(p.im),d)}j`;
+const nf=(x)=>{const s=(+x.toFixed(6)).toString().replace('.',',');return s.startsWith('-')?MINUS+s.slice(1):s};
+function mathIn(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:false})}
+function setupCv(cv){cv._cw=+cv.getAttribute('width');cv._ch=+cv.getAttribute('height');cv.width=cv._cw*2;cv.height=cv._ch*2;cv.style.width=cv._cw+'px';cv.style.height=cv._ch+'px'}
+function cpos(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv._cw/r.width,y:(e.clientY-r.top)*cv._ch/r.height}}
+
+/* ---------- dados do projeto ---------- */
+const B_OF=[3.125,0],A_OF=[0.0048,0.14792,7.40258,149.407075,772.245,112.5];
+const B_SA=[62.5,0],A_SA=[0.0048,0.14792,18.80258,227.117075,15033.645,2250.0];
+const B_EN=[62.5,0],A_EN=[0.0048,0.14792,0.924455,227.117075,15033.645,2250.0];
+
+/* ---------- plano s ---------- */
+function niceStep(r){const raw=r/6,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+function autoRange(res){
+  const pts=[...res.polos,...res.zeros];
+  const minRe=Math.min(-1,...pts.map(p=>p.re)),maxRe=Math.max(1,...pts.map(p=>p.re)),maxIm=Math.max(1,...pts.map(p=>Math.abs(p.im)));
+  const mx=Math.max(2.5,.25*(maxRe-minRe)),my=Math.max(2.5,.2*maxIm);
+  return{x0:minRe-mx,x1:maxRe+mx,y0:-maxIm-my,y1:maxIm+my};
+}
+function drawPlane(cv,res,o){
+  const ctx=cv.getContext('2d');ctx.setTransform(2,0,0,2,0,0);
+  const w=cv._cw,h=cv._ch,m={l:48,r:14,t:12,b:34},pw=w-m.l-m.r,ph=h-m.t-m.b;
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*pw,Y=y=>m.t+ph-(y-o.y0)/(o.y1-o.y0)*ph;
+  cv._map={X,Y,o};
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(6,10,34,.95)';ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(m.l,m.t,pw,ph);ctx.clip();
+  if(o.x1>0){const x0=X(Math.max(0,o.x0));ctx.fillStyle='rgba(239,68,68,.07)';ctx.fillRect(x0,m.t,X(o.x1)-x0,ph)}
+  const sx=niceStep(o.x1-o.x0),sy=niceStep(o.y1-o.y0);
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(148,163,255,.10)';ctx.beginPath();
+  for(let x=Math.ceil(o.x0/sx)*sx;x<=o.x1;x+=sx){ctx.moveTo(X(x),m.t);ctx.lineTo(X(x),m.t+ph)}
+  for(let y=Math.ceil(o.y0/sy)*sy;y<=o.y1;y+=sy){ctx.moveTo(m.l,Y(y));ctx.lineTo(m.l+pw,Y(y))}
+  ctx.stroke();
+  if(o.showRdc!==false&&res.sigma!=null){
+    const col=res.stable?'52,211,153':'239,68,68',xs=Math.max(o.x0,res.sigma);
+    if(xs<o.x1){ctx.save();ctx.beginPath();ctx.rect(X(xs),m.t,X(o.x1)-X(xs),ph);ctx.clip();
+      ctx.fillStyle=`rgba(${col},.15)`;ctx.fillRect(X(xs),m.t,X(o.x1)-X(xs),ph);
+      ctx.strokeStyle=`rgba(${col},.32)`;ctx.beginPath();for(let k=-ph;k<pw+ph;k+=13){ctx.moveTo(m.l+k,m.t+ph);ctx.lineTo(m.l+k+ph,m.t)}ctx.stroke();ctx.restore()}
+    if(res.sigma>o.x0&&res.sigma<o.x1){ctx.setLineDash([7,5]);ctx.strokeStyle=`rgb(${col})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(res.sigma),m.t);ctx.lineTo(X(res.sigma),m.t+ph);ctx.stroke();ctx.setLineDash([])}
+  }
+  ctx.strokeStyle='#64748b';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(m.l,Y(0));ctx.lineTo(m.l+pw,Y(0));ctx.stroke();
+  if(o.x0<0&&o.x1>0){ctx.strokeStyle=o.hiJw?'#7dd3fc':'#38bdf8';ctx.lineWidth=o.hiJw?4:2.4;ctx.shadowColor='#38bdf8';ctx.shadowBlur=o.hiJw?16:6;ctx.beginPath();ctx.moveTo(X(0),m.t);ctx.lineTo(X(0),m.t+ph);ctx.stroke();ctx.shadowBlur=0}
+  const t=o.t||0;
+  res.zeros.forEach((z,i)=>{const px=X(z.re),py=Y(z.im);ctx.beginPath();ctx.arc(px,py,8,0,7);ctx.fillStyle='#0b1240';ctx.fill();ctx.lineWidth=2.6;ctx.strokeStyle='#7dd3fc';ctx.shadowColor='#38bdf8';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+    if(o.hz===i){ctx.beginPath();ctx.arc(px,py,16,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}});
+  res.polos.forEach((p,i)=>{const px=X(p.re),py=Y(p.im),bad=p.re>-1e-9,col=bad?'#ef4444':'#f87171';
+    const f=((t*0.6+i*.2)%1);ctx.beginPath();ctx.arc(px,py,8+f*20,0,7);ctx.strokeStyle=`rgba(248,113,113,${.5*(1-f)})`;ctx.lineWidth=2;ctx.stroke();
+    const s=o.hp===i?11:8;ctx.strokeStyle=col;ctx.lineWidth=o.hp===i?4:3;ctx.shadowColor=col;ctx.shadowBlur=12;ctx.beginPath();
+    ctx.moveTo(px-s,py-s);ctx.lineTo(px+s,py+s);ctx.moveTo(px+s,py-s);ctx.lineTo(px-s,py+s);ctx.stroke();ctx.shadowBlur=0;
+    if(o.hp===i){ctx.beginPath();ctx.arc(px,py,18,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}
+    if(o.labels){ctx.fillStyle='#fecaca';ctx.font='700 12px Inter,sans-serif';ctx.fillText('p'+(i+1),px+10,py-10+(p.im<0?22:0))}});
+  ctx.restore();
+  ctx.fillStyle='#9aa8d4';ctx.font='11px Inter,sans-serif';ctx.textAlign='center';
+  const dx=sx<1?Math.ceil(-Math.log10(sx)):0,dy=sy<1?Math.ceil(-Math.log10(sy)):0;
+  for(let x=Math.ceil(o.x0/sx)*sx;x<=o.x1+1e-9;x+=sx)ctx.fillText(fx(x,dx),X(x),h-18);
+  ctx.textAlign='right';for(let y=Math.ceil(o.y0/sy)*sy;y<=o.y1+1e-9;y+=sy)ctx.fillText(fx(y,dy),m.l-6,Y(y)+4);
+  ctx.textAlign='center';ctx.fillStyle='#cbd5ff';ctx.fillText('σ = Re(s)  (rad/s)',m.l+pw/2,h-3);
+  ctx.save();ctx.translate(11,m.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillText('jω = Im(s)',0,0);ctx.restore();
+  ctx.strokeStyle='rgba(148,163,255,.3)';ctx.strokeRect(m.l,m.t,pw,ph);
+}
+function nearestPole(cv,res,pos,maxd=16){
+  const{X,Y}=cv._map;let best=null,bd=maxd;
+  res.polos.forEach((p,i)=>{const d=Math.hypot(X(p.re)-pos.x,Y(p.im)-pos.y);if(d<bd){bd=d;best={t:'p',i}}});
+  res.zeros.forEach((z,i)=>{const d=Math.hypot(X(z.re)-pos.x,Y(z.im)-pos.y);if(d<bd){bd=d;best={t:'z',i}}});
+  return best;
+}
+
+/* ---------- apresentadores ---------- */
+const PRES={marcos:{n:'Marcos Paulo',c:'#38bdf8',i:'MP'},leo:{n:'Leonardo Magalhães',c:'#a78bfa',i:'LM'},
+  vini:{n:'Vinicius Fernandes',c:'#f472b6',i:'VF'},rafa:{n:'Rafael Guerra',c:'#fbbf24',i:'RG'},rian:{n:'Rian Dultra',c:'#34d399',i:'RD'}};
+const LIMIT=180;
+let slides,cur=0,step=0,started=false,running=true,spent={marcos:0,leo:0,vini:0,rafa:0,rian:0},hooks={},crossT=null,warp=0,lastCur=-1;
+
+/* ---------- estrelas ---------- */
+const sc=document.getElementById('stars'),sx2=sc.getContext('2d');let SW,SH,stars=[],shoots=[],nextShoot=2;
+function sizeStars(){SW=sc.width=innerWidth;SH=sc.height=innerHeight;stars=Array.from({length:Math.round(SW*SH/5200)},()=>({x:Math.random()*SW,y:Math.random()*SH,z:.2+Math.random()*.8,tw:Math.random()*6.28}))}
+function drawStars(t){
+  sx2.clearRect(0,0,SW,SH);
+  for(const s of stars){s.x-=(0.06+0.45*s.z)*(1+warp*45);if(s.x<-80){s.x=SW+10;s.y=Math.random()*SH}
+    const a=.4+.5*Math.sin(t*1.4+s.tw);sx2.fillStyle=`rgba(220,230,255,${a*s.z})`;
+    if(warp>.25){sx2.strokeStyle=`rgba(180,210,255,${.5*s.z*warp})`;sx2.lineWidth=s.z*1.4;sx2.beginPath();sx2.moveTo(s.x,s.y);sx2.lineTo(s.x+warp*s.z*140,s.y);sx2.stroke()}
+    else{sx2.beginPath();sx2.arc(s.x,s.y,s.z*1.5,0,7);sx2.fill()}}
+  warp*=.94;
+  if(t>nextShoot){shoots.push({x:Math.random()*SW,y:Math.random()*SH*.5,vx:-9-Math.random()*6,vy:4+Math.random()*3,l:1});nextShoot=t+4+Math.random()*7}
+  shoots=shoots.filter(s=>s.l>0);
+  for(const s of shoots){const g=sx2.createLinearGradient(s.x,s.y,s.x-s.vx*7,s.y-s.vy*7);g.addColorStop(0,`rgba(255,255,255,${s.l})`);g.addColorStop(1,'rgba(255,255,255,0)');
+    sx2.strokeStyle=g;sx2.lineWidth=2;sx2.beginPath();sx2.moveTo(s.x,s.y);sx2.lineTo(s.x-s.vx*7,s.y-s.vy*7);sx2.stroke();s.x+=s.vx;s.y+=s.vy;s.l-=.018}
+}
+
+/* ---------- navegação ---------- */
+const maxSteps=i=>+slides[i].dataset.steps||0;
+function go(i,s=0){i=clamp(i,0,slides.length-1);cur=i;step=clamp(s,0,maxSteps(i));if(!started&&(cur>0||step>0))started=true;render()}
+function next(){if(step<maxSteps(cur))go(cur,step+1);else if(cur<slides.length-1)go(cur+1,0)}
+function prev(){if(step>0)go(cur,step-1);else if(cur>0)go(cur-1,maxSteps(cur-1))}
+function render(){
+  const el=slides[cur],changed=lastCur!==cur;
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  $$('[data-s]',el).forEach(n=>n.classList.toggle('on',+n.dataset.s<=step));
+  $$('.lines .line[data-s]',el).forEach(l=>l.classList.toggle('hl',+l.dataset.s===step));
+  document.body.style.setProperty('--ac',PRES[el.dataset.who].c);
+  if(changed){if(lastCur!==-1)warp=1;lastCur=cur;clearTimeout(crossT);
+    if(el.classList.contains('deriv')){$$('.vb',el).forEach(v=>v.classList.remove('x'));
+      crossT=setTimeout(()=>(el.dataset.cross||'').split(',').forEach(k=>{const v=$('.vb[data-k='+k+']',el);v&&v.classList.add('x')}),900)}
+    const h=hooks[el.id];h&&h.enter&&h.enter(el)}
+  const h=hooks[el.id];h&&h.step&&h.step(step,el);
+  $('#progress').style.width=((cur+(maxSteps(cur)?step/maxSteps(cur):0))/(slides.length-1)*100)+'%';
+  $('#cnt').textContent=`${cur+1} / ${slides.length}`;
+  $$('#dots i[data-i]').forEach(d=>d.classList.toggle('cur',+d.dataset.i===cur));
+  $('#notes').innerHTML=el.dataset.notes||'';
+  updHud();
+}
+function fmtT(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function updHud(){
+  const w=slides[cur].dataset.who;
+  $$('#pcs .pc').forEach(p=>{const k=p.dataset.k,s=spent[k];p.classList.toggle('cur',k===w);p.classList.toggle('warn',s>=150&&s<LIMIT);p.classList.toggle('over',s>=LIMIT);
+    p.style.setProperty('--p',Math.min(100,s/LIMIT*100));$('.tm',p).textContent=fmtT(s)})
+}
+setInterval(()=>{if(started&&running){const w=slides[cur].dataset.who;spent[w]++;updHud()}},1000);
+function fit(){const vw=innerWidth,vh=innerHeight-48,s=Math.min(vw/1280,vh/720);$('#stage').style.transform=`translate(${-640*s}px,${-360*s}px) scale(${s})`}
+
+function buildChrome(){
+  // cabeçalhos
+  slides.forEach((s,i)=>{if(s.classList.contains('cover'))return;const p=PRES[s.dataset.who];
+    const h=document.createElement('div');h.className='hdr';
+    h.innerHTML=`<span class="av">${p.i}</span><b>${p.n}</b><span class="topic">${s.dataset.topic}</span><span class="num">${String(i+1).padStart(2,'0')} / ${slides.length}</span>`;s.prepend(h)});
+  // chips de apresentadores
+  $('#pcs').innerHTML=Object.entries(PRES).map(([k,p])=>`<div class="pc" data-k="${k}" style="--pcc:${p.c}" title="${p.n} · 3:00"><span class="ring"><i>${p.i}</i></span><span class="tm">0:00</span></div>`).join('');
+  // dots
+  let html='',last='';slides.forEach((s,i)=>{const w=s.dataset.who;if(last&&w!==last)html+='<i class="sep"></i>';last=w;html+=`<i data-i="${i}" style="--dc:${PRES[w].c}" title="${i+1}. ${s.dataset.topic}"></i>`});
+  $('#dots').innerHTML=html;$$('#dots i[data-i]').forEach(d=>d.onclick=()=>go(+d.dataset.i));
+  // overview
+  $('#ovgrid').innerHTML=slides.map((s,i)=>{const p=PRES[s.dataset.who],t=(s.querySelector('h1')||{}).textContent||s.dataset.topic;
+    return `<div class="ovc" data-i="${i}" style="--oc:${p.c}"><small>${String(i+1).padStart(2,'0')} · ${p.n.split(' ')[0].toUpperCase()}</small><span>${t.replace(/\s+/g,' ').trim()}</span></div>`}).join('');
+  $$('.ovc').forEach(c=>c.onclick=()=>{go(+c.dataset.i);$('#overview').classList.remove('open')});
+  // varbars
+  const VB=[['vc','v<sub>c</sub>','io'],['xp','x<sub>p</sub>'],['vp','v<sub>p</sub>'],['pt','p<sub>t</sub>'],['vf','v<sub>f</sub>'],['Tf','T<sub>f</sub>','io']];
+  $$('.varbar').forEach(v=>{v.innerHTML='<span class="mut" style="font-size:13px;margin-right:4px">Variáveis:</span>'+VB.map(([k,t,c])=>`<span class="vb ${c||''}" data-k="${k}">${t}</span>`).join('<span class="vbar-arrow">·</span>')+'<span class="vb-label">entrada → saída · riscadas = eliminadas</span>'});
+}
+
+/* ======================= HOOKS POR SLIDE ======================= */
+
+/* ---- contexto ---- */
+(()=>{let Tk=300,mode='conv',noise=[],nt=0,q=0;
+hooks['s-context']={
+  init(el){const cv=$('#noiseCv');setupCv(cv);
+    const upd=()=>{Tk=+$('#tempRange').value;$('#tempRead').textContent=Tk+' K';
+      const hue=200*(1-(Tk-4)/296);$('#sensorGlow').setAttribute('fill',`hsl(${hue},85%,55%)`);
+      $('#sensorEmo').textContent=Tk>150?'🔥':Tk>40?'🌡️':'❄️'};
+    $('#tempRange').oninput=upd;upd();
+    const setMode=m=>{mode=m;$('#modeConv').classList.toggle('on',m==='conv');$('#modePT').classList.toggle('on',m==='pt')};
+    $('#modeConv').onclick=()=>setMode('conv');$('#modePT').onclick=()=>setMode('pt')},
+  anim(t,el){const cv=$('#noiseCv'),ctx=cv.getContext('2d');ctx.setTransform(2,0,0,2,0,0);const w=cv._cw,h=cv._ch,mid=h/2;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(6,10,34,.9)';ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(148,163,255,.1)';ctx.beginPath();for(let x=0;x<=w;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,h)}for(let y=0;y<=h;y+=40){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
+    const amp=.04+.96*Math.sqrt((Tk-4)/296),vib=mode==='conv'?1:0,N=220;
+    if(t-nt>.07||!noise.length){noise=Array.from({length:N},()=>Math.random()*2-1);nt=t}
+    ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(125,211,252,.55)';ctx.lineWidth=1.5;ctx.beginPath();
+    for(let i=0;i<=N;i++){const x=i/N*w,y=mid-Math.sin(i/N*6.28*3+t*2)*h*.26;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.setLineDash([]);
+    const quality=clamp(1-amp*.85-vib*.35,0,1);q+=(quality-q)*.1;
+    ctx.strokeStyle=`hsl(${q*130},85%,60%)`;ctx.lineWidth=2;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=8;ctx.beginPath();
+    for(let i=0;i<=N;i++){const x=i/N*w;let y=mid-Math.sin(i/N*6.28*3+t*2)*h*.26+(noise[i%N])*amp*h*.17;
+      if(vib)y+=Math.sin(i/N*6.28*1.3+t*9)*h*.1*(1+.4*noise[(i*7)%N]);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.shadowBlur=0;
+    ctx.fillStyle='#9aa8d4';ctx.font='12px Inter';ctx.fillText('sinal do sensor (tracejado = sinal ideal)',10,16);
+    $('#snrBar').style.width=(q*100)+'%'}
+};})();
+
+/* ---- sistema ---- */
+(()=>{const INFO=[
+ {t:'⚙️ Compressor Linear · 2ª ordem',d:'A tensão vira força; o pistão desloca o gás.',p:[['M_p','massa'],['B_p','atrito'],['K_p','mola'],['K_e','motor'],['A_p','área']],s:'estados: $x_p,\\,v_p$'},
+ {t:'🌬️ Coluna de Hélio · 2ª ordem',d:'O gás tem inércia e compressibilidade, e empurra o pistão de volta.',p:[['L_f','inertância'],['R_f','resistência'],['C_f','compliância']],s:'estados: $p_t,\\,v_f$'},
+ {t:'🧊 Regenerador Térmico · 1ª ordem',d:'A vazão de gás aquece ou esfria a ponta fria. Em cascata: não realimenta.',p:[['C_{th}','capacitância'],['H_r','perdas'],['K_{term}','acoplamento']],s:'estado: $T_f$'}];
+hooks['s-system']={
+  init(el){const render=i=>{const o=INFO[i];$$('.blk',el).forEach(b=>b.classList.toggle('sel',+b.dataset.b===i));
+      $('#sysInfo').innerHTML=`<div style="flex:1"><div style="font:700 20px Orbitron;margin-bottom:6px">${o.t}</div><div style="font-size:18px;color:#d4dcff">${o.d}</div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;max-width:520px;justify-content:flex-end">${o.p.map(([s,n])=>`<span class="chip">$${s}$ <span class="mut">${n}</span></span>`).join('')}<span class="chip ac">${o.s}</span></div>`;mathIn($('#sysInfo'))};
+    $$('.blk',el).forEach(b=>b.onclick=()=>render(+b.dataset.b));
+    $('#sysInfo').innerHTML='<div class="mut" style="font-size:19px;margin:auto">👆 Clique em um bloco para explorar</div>'},
+  step(n,el){$('#sysSvg').classList.toggle('show-ord',n>=1)}
+};})();
+
+/* ---- variáveis ---- */
+(()=>{const SIG=[['v_c','ENTRADA','V','Tensão na bobina','#38bdf8'],['x_p','ESTADO 1','m','Posição do pistão','#34d399'],['v_p','ESTADO 2','m/s','Velocidade do pistão','#fbbf24'],
+ ['p_t','ESTADO 3','Pa','Pressão do hélio','#c4b5fd'],['v_f','ESTADO 4','m³/s','Vazão volumétrica do gás','#fb7185',1],['T_f','SAÍDA','K','Temperatura da ponta fria','#7dd3fc']];
+const PAR={'Compressor':[['M_p','1,2 kg','Massa do pistão'],['B_p','8 Ns/m','Atrito viscoso'],['K_p','1500 N/m','Mola centralizadora'],['K_e','5 N/V','Força por volt (motor)'],['A_p','0,05 m²','Área do pistão']],
+ 'Gás Hélio':[['L_f','0,5 kg/m⁴','Inertância: gás resiste a acelerar'],['R_f','12 Ns/m⁵','Atrito do gás no tubo'],['C_f','8,0×10⁻⁴ m⁵/N','Compliância: o gás “cede”']],
+ 'Regenerador':[['C_{th}','10 J/K','Capacitância térmica'],['H_r','1,5 W/K','Perdas para o ambiente'],['K_{term}','250 K/(m³/s)*','Acopla vazão → efeito térmico']]};
+const PC={'Compressor':'#38bdf8','Gás Hélio':'#a78bfa','Regenerador':'#fbbf24'};
+const CALL={'Sinais':'⚠️ <b>v<sub>f</sub></b> é <b>vazão volumétrica</b> (m³/s) — por isso se compara direto com <b>A<sub>p</sub>·v<sub>p</sub></b> (m²·m/s = m³/s).','Regenerador':'* Unidade coerente de K<sub>term</sub>: <b>W/(m³/s)</b> (ver inconsistências, no final).'};
+hooks['s-vars']={
+  init(el){const tabs=['Sinais','Compressor','Gás Hélio','Regenerador'];
+    $('#varTabs').innerHTML=tabs.map((t,i)=>`<button class="btn ${i?'':'on'}" data-t="${t}">${{Sinais:'📡 Sinais (1+5)',Compressor:'⚙️ Compressor',  'Gás Hélio':'🌬️ Gás Hélio',Regenerador:'🧊 Regenerador'}[t]}</button>`).join('');
+    const show=t=>{$$('#varTabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+      const list=t==='Sinais'?SIG.map(([s,r,u,m,c,w])=>({s,r,v:u,m,c,w})):PAR[t].map(([s,v,m])=>({s,r:'PARÂMETRO',v,m,c:PC[t]}));
+      $('#varGrid').innerHTML=list.map((o,i)=>`<div class="vcard ${o.w?'warnc':''}" style="--i:${i};--cc:${o.c}"><span class="role">${o.r}</span><div class="sym">$${o.s}$</div><div class="val">${o.v}</div><div class="mean">${o.m}</div></div>`).join('');
+      mathIn($('#varGrid'));const c=$('#varCall');c.style.display=CALL[t]?'block':'none';c.innerHTML=CALL[t]||''};
+    $$('#varTabs .btn').forEach(b=>b.onclick=()=>show(b.dataset.t));show('Sinais')}
+};})();
+
+/* ---- equações ---- */
+(()=>{const E=[
+ {n:'Newton do pistão',k:'Balanço de forças',tex:T`\textcolor{#fbbf24}{M_p\dot v_p}+\textcolor{#fb7185}{B_pv_p}+\textcolor{#34d399}{K_px_p}=\textcolor{#38bdf8}{K_ev_c}-\textcolor{#c4b5fd}{A_pp_t}`,
+  terms:[['#38bdf8','K_ev_c','força do motor'],['#c4b5fd','A_pp_t','pressão do gás resiste'],['#fbbf24','M_p\\dot v_p','inércia da massa'],['#fb7185','B_pv_p','atrito'],['#34d399','K_px_p','mola']],
+  read:'O motor elétrico empurra o pistão, e o gás oferece resistência; a força que sobra acelera a massa do pistão, vence o atrito mecânico e comprime a mola.'},
+ {n:'Cinemática',k:'Definição',tex:T`\textcolor{#38bdf8}{\dot x_p}=\textcolor{#34d399}{v_p}`,
+  terms:[['#38bdf8','x_p','posição'],['#34d399','v_p','velocidade']],read:'Converte a velocidade instantânea do pistão em deslocamento (x<sub>p</sub>).'},
+ {n:'Compressibilidade',k:'Conservação de massa',tex:T`\textcolor{#34d399}{C_f\dot p_t}=\textcolor{#38bdf8}{A_pv_p}-\textcolor{#fb7185}{v_f}`,
+  terms:[['#38bdf8','A_pv_p','vazão que entra'],['#fb7185','v_f','vazão que sai'],['#34d399','C_f\\dot p_t','gás sendo comprimido']],read:'O pistão empurra o gás mais rápido do que ele consegue escoar para o tubo, comprimindo o gás e fazendo a pressão subir.'},
+  {n:'Inércia do gás',k:'Newton no fluido',tex:T`\textcolor{#fbbf24}{L_f\dot v_f}+\textcolor{#fb7185}{R_fv_f}=\textcolor{#c4b5fd}{A_pp_t}`,
+  terms:[['#c4b5fd','A_pp_t','pressão que empurra'],['#fbbf24','L_f\\dot v_f','inércia da coluna'],['#fb7185','R_fv_f','atrito viscoso']],read:'A pressão acumulada impulsiona a vazão do gás pelo tubo contra a inércia do gás e o atrito viscoso das paredes.'},
+  {n:'Calor no regenerador',k:'Balanço de energia',tex:T`\textcolor{#fbbf24}{C_{th}\dot T_f}+\textcolor{#fb7185}{H_rT_f}=\textcolor{#38bdf8}{K_{term}v_f}`,
+  terms:[['#38bdf8','K_{term}v_f','potência trazida pelo gás'],['#fbbf24','C_{th}\\dot T_f','esfria a ponta fria'],['#fb7185','H_rT_f','perdas térmicas']],read:'O fluxo oscilante do gás bombeia calor para fora da ponta fria; a temperatura não cai instantaneamente devido à inércia e à resistência térmica do sistema.'}];
+let sel=-1;
+const show=i=>{if(i===sel)return;sel=i;const e=E[i];
+  $$('#eqList .eqbtn').forEach((b,k)=>b.classList.toggle('sel',k===i));
+  $('#eqBig').innerHTML=`$$${e.tex}$$`;
+  $('#eqTerms').innerHTML=e.terms.map(([c,t,d],k)=>`<span class="term" style="--tc:${c};--i:${k}">$${t}$ <b>${d}</b></span>`).join('');
+  $('#eqRead').innerHTML=e.read;mathIn($('#eqBig'));mathIn($('#eqTerms'))};
+hooks['s-eqs']={
+  init(){$('#eqList').innerHTML=E.map((e,i)=>`<div class="eqbtn" data-i="${i}"><b>${i+1}</b><div>${e.n}<div class="mut" style="font-size:12px">${e.k}</div></div></div>`).join('');
+    $$('#eqList .eqbtn').forEach(b=>b.onclick=()=>show(+b.dataset.i))},
+  enter(){sel=-1;show(0)},
+  step(n){if(n>=1&&n<=5)show(n-1);else if(n===0)show(0)}
+};})();
+
+/* ---- Briot-Ruffini ---- */
+(()=>{const r=-0.15,co=A_OF,res=[co[0]],pr=[null];for(let j=1;j<co.length;j++){pr[j]=res[j-1]*r;res[j]=co[j]+pr[j]}
+hooks['s-briot']={
+  init(el){const pw=['s⁵','s⁴','s³','s²','s¹','s⁰'];
+    $('#briotTbl').innerHTML=`<tr><th></th>${pw.map(p=>`<th>${p}</th>`).join('')}</tr>
+    <tr><td class="lab">coeficientes</td>${co.map((c,j)=>`<td>${nf(c)}</td>`).join('')}</tr>
+    <tr><td class="lab">× (−0,15)</td>${co.map((c,j)=>`<td id="bp${j}" class="hide">${j?nf(pr[j]):'—'}</td>`).join('')}</tr>
+    <tr><td class="lab">resultado</td>${co.map((c,j)=>`<td id="br${j}" class="res hide">${nf(res[j])}</td>`).join('')}</tr>`},
+  step(n,el){co.forEach((c,j)=>{const on=n>=j+1;$('#br'+j).classList.toggle('hide',!on);$('#bp'+j).classList.toggle('hide',!(on&&j>0));
+      const cur=n===j+1&&n<=6;$('#br'+j).classList.toggle('cur',cur);$('#bp'+j).classList.toggle('cur',cur&&j>0);
+      $('#br'+j).classList.toggle('zero',j===5&&n>=7)})}
+};})();
+
+/* ---- Newton ---- */
+(()=>{const fc4=[1,30.666667,1537.604167,30895.8333,156250];
+const f=s=>(((s+fc4[1])*s+fc4[2])*s+fc4[3])*s+fc4[4],df=s=>((4*s+3*fc4[1])*s+2*fc4[2])*s+fc4[3];
+let it=[-16],auto=null;const x0=-26,x1=3,y0=-50000,y1=180000;
+const info=()=>{const s=it[it.length-1];$('#nwInfo').textContent=`n=${it.length-1}  s=${s.toFixed(6)}  f(s)=${f(s).toExponential(2)}`};
+const reset=s0=>{clearInterval(auto);auto=null;it=[s0];info();draw()};
+const stepN=()=>{const s=it[it.length-1],d=df(s);if(!isFinite(d)||Math.abs(d)<1e-9||it.length>14||Math.abs(f(s))<1e-6){clearInterval(auto);auto=null;return}
+  const n=s-f(s)/d;if(!isFinite(n)||Math.abs(n)>1e4){clearInterval(auto);auto=null;return}it.push(n);info();draw()};
+const draw=(t=0)=>{const cv=$('#newtonCv'),ctx=cv.getContext('2d');ctx.setTransform(2,0,0,2,0,0);const w=cv._cw,h=cv._ch,m={l:62,r:12,t:12,b:30};
+  const X=x=>m.l+(x-x0)/(x1-x0)*(w-m.l-m.r),Y=y=>m.t+(1-(y-y0)/(y1-y0))*(h-m.t-m.b);
+  ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(6,10,34,.92)';ctx.fillRect(0,0,w,h);
+  ctx.save();ctx.beginPath();ctx.rect(m.l,m.t,w-m.l-m.r,h-m.t-m.b);ctx.clip();
+  ctx.strokeStyle='rgba(148,163,255,.10)';ctx.beginPath();for(let x=-25;x<=0;x+=5){ctx.moveTo(X(x),0);ctx.lineTo(X(x),h)}for(let y=-40000;y<=160000;y+=40000){ctx.moveTo(0,Y(y));ctx.lineTo(w,Y(y))}ctx.stroke();
+  ctx.strokeStyle='#64748b';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(m.l,Y(0));ctx.lineTo(w,Y(0));ctx.stroke();
+  [-16.385267,-7.611562].forEach(r=>{ctx.strokeStyle='rgba(52,211,153,.5)';ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(X(r),m.t);ctx.lineTo(X(r),h);ctx.stroke();ctx.setLineDash([])});
+  ctx.beginPath();for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;i?ctx.lineTo(X(x),Y(f(x))):ctx.moveTo(X(x),Y(f(x)))}ctx.strokeStyle='#fbbf24';ctx.lineWidth=2.6;ctx.shadowColor='#fbbf24';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  for(let k=0;k<it.length;k++){const s=it[k],fy=f(s);ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(s),Y(0));ctx.lineTo(X(s),Y(fy));ctx.stroke();ctx.setLineDash([]);
+    if(k<it.length-1){ctx.strokeStyle='#f472b6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(s),Y(fy));ctx.lineTo(X(it[k+1]),Y(0));ctx.stroke()}
+    ctx.beginPath();ctx.arc(X(s),Y(fy),k===it.length-1?6+Math.sin(t*6)*1.5:3.5,0,7);ctx.fillStyle=k===it.length-1?'#fff':'#f9a8d4';ctx.fill()}
+  ctx.restore();ctx.fillStyle='#9aa8d4';ctx.font='11px Inter';ctx.textAlign='center';
+  for(let x=-25;x<=0;x+=5)ctx.fillText(fx(x,0),X(x),h-14);ctx.fillText('s (clique no gráfico para escolher s₀)',w/2,h-2);
+  ctx.textAlign='right';for(let y=-40000;y<=160000;y+=40000)ctx.fillText((y/1000)+'k',m.l-6,Y(y)+4);
+  ctx.fillStyle='#fde68a';ctx.textAlign='left';ctx.fillText('f(s)',m.l+6,m.t+14)};
+hooks['s-newton']={
+  init(){const cv=$('#newtonCv');setupCv(cv);$('#nw16').onclick=()=>reset(-16);$('#nw8').onclick=()=>reset(-8);
+    $('#nwStep').onclick=stepN;$('#nwReset').onclick=()=>reset(it[0]);
+    $('#nwAuto').onclick=()=>{if(auto){clearInterval(auto);auto=null}else auto=setInterval(stepN,650)};
+    cv.onclick=e=>{const p=cpos(e,cv);reset(x0+(p.x-62)/(cv._cw-74)*(x1-x0))};info()},
+  enter(){reset(-16)},anim(t){draw(t)}
+};})();
+
+/* ---- estrutura do script ---- */
+(()=>{const MODS=[
+ {c:'limpar_coeficientes',s:'remove zeros à esquerda',d:'Descobre o <b>grau real</b> m e n de B(s) e A(s), descartando zeros à esquerda dos vetores.',code:'idx = np.flatnonzero(np.abs(arr) > tol)\nreturn arr[idx[0]:]'},
+ {c:'analisar_sistema',s:'polos · RDC · BIBO',d:'Calcula <b>polos e zeros</b> (<code class="k">np.roots</code>), acha o <b>polo mais à direita σ<sub>max</sub></b>, monta a <b>RDC causal</b> e decide a estabilidade: <b>jω dentro da RDC?</b>',code:'polos = np.roots(a_clean)\nsigma_max = np.max(polos.real)\nrdc = f"Re(s) > {sigma_max}"',widget:1},
+ {c:'imprimir_relatorio',s:'diagnóstico no terminal',d:'Imprime o <b>relatório</b>: zeros, polos (SPE / SPD), RDC, causalidade e estabilidade.',wide:1,code:`==============================================================================
+ ANALISE NO DOMINIO DE LAPLACE (s) - Projeto 5 - Refrigerador por Pulso de Tubo (Modelo Oficial com Ap)
+==============================================================================
+ Numerador b (grau m = 1):   [3.125, 0.0]
+ Denominador a (grau n = 5): [0.0048, 0.14792, 7.40258, 149.407075, 772.245, 112.5]
+
+[1] ZEROS FINITOS (raizes do numerador B(s) = 0):
+   z1 = 0.0000
+
+[2] POLOS (raizes do denominador A(s) = 0):
+   p1 = -0.1500                [SPE (Re < 0)]
+   p2 = -3.3349 + 35.2379j     [SPE (Re < 0)]
+   p3 = -3.3349 - 35.2379j     [SPE (Re < 0)]
+   p4 = -7.6116                [SPE (Re < 0)]
+   p5 = -16.3853               [SPE (Re < 0)]
+
+[3] REGIAO DE CONVERGENCIA (RDC / ROC):
+   Polo mais a direita:  -0.1500
+   RDC (sistema causal): Re(s) > -0.1500
+   Contem eixo imaginario jw (Re(s) = 0)? SIM
+
+[4] CAUSALIDADE E ESTABILIDADE NO DOMINIO s:
+   Causalidade:   CAUSAL (RDC no semiplano aberto a direita do polo mais a direita: Re(s) > -0.1500)
+   Estabilidade:  ESTAVEL (BIBO)
+   Justificativa: Todos os 5 polos possuem Re(p_i) < 0 (Semiplano Esquerdo). A RDC causal (Re(s) > -0.1500) contem o eixo imaginario jw (Re(s) = 0).
+==============================================================================`},
+ {c:'plotar_plano_s<br>plotar_comparativo',s:'diagramas',d:'Desenha o <b>plano s</b> com polos ×, zeros ○, eixo jω e RDC hachurada. <b>Amplia a origem</b> automaticamente e compara cenários.',code:'--salvar --no-show   # grava PNGs em images/',legend:1}];
+let sel=-1;
+const show=i=>{if(i===sel)return;sel=i;$$('#pipe .mod').forEach(m=>m.classList.toggle('sel',+m.dataset.i===i));const o=MODS[i];
+  const preStyle=o.wide?' style="font-size:10.5px;line-height:1.2;padding:10px 14px;white-space:pre-wrap;overflow:auto;max-height:345px"':'';
+  $('#modDetail').innerHTML=`<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:${o.wide?8:12}px"><div style="font-size:${o.wide?16:19}px;line-height:1.4">${o.d}</div><pre class="code"${preStyle}>${o.code.replace(/</g,'&lt;')}</pre></div>`+
+   (o.wide?'':o.widget?`<div style="width:470px;display:flex;flex-direction:column;gap:10px"><span class="tag">TESTE: ARRASTE σ<sub>max</sub></span>
+     <div class="rdcbar"><div class="reg" id="rdcReg"></div><div class="jw"></div><span class="jwl">jω</span><span id="rdcLbl" style="position:absolute;bottom:6px;left:10px;font:600 14px Orbitron"></span></div>
+     <input type="range" id="sigRange" min="-2" max="2" step="0.05" value="-0.15"><div id="sigOut"></div></div>`:
+    o.legend?`<div style="width:300px;display:flex;flex-direction:column;gap:8px"><span class="chip">✕ polos</span><span class="chip">○ zeros</span><span class="chip">▒ RDC (verde = estável)</span><span class="chip">│ eixo jω</span></div>`:
+    `<div style="width:130px;font-size:70px;text-align:center">${['🧹','🧠','🖨️','📈'][i]}</div>`);
+  if(o.widget){const upd=()=>{let sg=+$('#sigRange').value;if(Math.abs(sg)<.03)sg=0;const reg=$('#rdcReg');reg.style.left=((sg+2)/4*100)+'%';
+      const st=sg<0?['ESTÁVEL','ok','jω ∈ RDC']:sg>0?['INSTÁVEL','bad','jω ∉ RDC']:['MARGINAL','warn','jω na fronteira'];
+      reg.style.background=sg<0?'rgba(52,211,153,.35)':sg>0?'rgba(248,113,113,.35)':'rgba(251,191,36,.35)';
+      $('#rdcLbl').textContent=`RDC: Re(s) > ${fx(sg,2)}`;$('#sigOut').innerHTML=`<span class="verdict ${st[1]}">${st[0]}</span> <span class="mut" style="margin-left:8px">${st[2]}</span>`};
+    $('#sigRange').oninput=upd;upd()}};
+hooks['s-estrutura']={
+  init(){$('#pipe').innerHTML=MODS.map((m,i)=>`<div class="mod" data-i="${i}"><code>${m.c}</code>${m.s}</div>`).join('<div class="arr">▶</div>');
+    $$('#pipe .mod').forEach(m=>m.onclick=()=>go(cur,+m.dataset.i))},
+  enter(){sel=-1},
+  step(n){show(clamp(n,0,MODS.length-1))}
+};})();
+
+/* ---- plano s oficial ---- */
+(()=>{const res=analyze(B_OF,A_OF);const SUB=[null,'Compressor + Coluna de Hélio (x<sub>p</sub>, v<sub>p</sub>, v<sub>f</sub>, p<sub>t</sub>)'];
+const o={x0:-22,x1:8,y0:-42,y1:42,showRdc:false,labels:true,t:0};let lock=null,zoom=false;
+const info=s=>{const el=$('#poleInfo');
+  if(!s){el.innerHTML='<span class="mut">Passe o mouse sobre um polo ou zero.</span>';return}
+  if(s.t==='z'){el.innerHTML=`<b class="ac-t">z₁ = 0</b> · zero na origem<div class="mut" style="margin-top:6px">Ganho estático nulo: H(0)=0. Uma entrada constante (DC) não gera refrigeração. O compressor exige tensão alternada.</div>`;return}
+  const p=res.polos[s.i],tau=1/Math.abs(p.re);let ex=`τ ≈ ${fx(tau,3)} s`;
+  if(p.im!==0){const wn=Math.hypot(p.re,p.im);ex=`par subamortecido · ω<sub>n</sub> ≈ ${fx(wn,1)} rad/s · ζ ≈ ${fx(-p.re/wn,2)}`}
+  el.innerHTML=`<b class="ac-t">p${s.i+1} = ${fc(p,4)}</b> <span class="mut">(SPE)</span><div style="margin-top:6px">${s.i===0?'🧊 <b>Regenerador térmico</b> (T<sub>f</sub>) · polo dominante, define a fronteira da RDC':'⚙️🌬️ <b>'+SUB[1]+'</b>'}</div><div class="mut" style="margin-top:4px">${ex}</div>`};
+const setZoom=z=>{zoom=z;$('#zoomOn').classList.toggle('on',z);$('#zoomOff').classList.toggle('on',!z);
+  Object.assign(o,z?{x0:-.75,x1:.75,y0:-.5,y1:.5}:{x0:-22,x1:8,y0:-42,y1:42})};
+const pick=s=>{lock=s;o.hp=s&&s.t==='p'?s.i:undefined;o.hz=s&&s.t==='z'?s.i:undefined;info(s);
+  $$('#poleList .poleitem').forEach(p=>p.classList.toggle('sel',!!s&&p.dataset.t===s.t&&+p.dataset.i===s.i))};
+hooks['s-plano']={
+  init(){const cv=$('#planeCv');setupCv(cv);
+    $('#poleList').innerHTML=`<div class="poleitem" data-t="z" data-i="0"><span class="dot z"></span>z₁ · zero<span class="co">0</span></div>`+
+      res.polos.map((p,i)=>`<div class="poleitem" data-t="p" data-i="${i}"><span class="dot"></span>p${i+1}<span class="co">${fc(p,2)}</span></div>`).join('');
+    $$('#poleList .poleitem').forEach(e=>e.onclick=()=>pick({t:e.dataset.t,i:+e.dataset.i}));
+    $('#zoomOn').onclick=()=>setZoom(true);$('#zoomOff').onclick=()=>setZoom(false);
+    cv.onmousemove=e=>{const s=nearestPole(cv,res,cpos(e,cv));if(s){o.hp=s.t==='p'?s.i:undefined;o.hz=s.t==='z'?s.i:undefined;info(s)}else if(!lock){o.hp=o.hz=undefined;info(null)}};
+    cv.onmouseleave=()=>{if(lock)pick(lock);else{o.hp=o.hz=undefined;info(null)}};
+    cv.onclick=e=>{const s=nearestPole(cv,res,cpos(e,cv));pick(s)};info(null)},
+  enter(){setZoom(false);pick(null)},
+  step(n){o.showRdc=n>=1;o.hiJw=n>=2;if(n>=2)setZoom(true);else if(n<2&&zoom&&!lock)setZoom(false)},
+  anim(t){o.t=t;drawPlane($('#planeCv'),res,o)}
+};})();
+
+/* ---- comparativo + laboratório ---- */
+(()=>{const SC=[
+ {n:'1 · Oficial adotado<br><span class="mut" style="font-weight:500">Eq. 3 com A<sub>p</sub></span>',b:B_OF,a:A_OF,r:{x0:-22,x1:8,y0:-42,y1:42}},
+ {n:'2 · Comparativo<br><span class="mut" style="font-weight:500">Eq. 3 sem A<sub>p</sub></span>',b:B_SA,a:A_SA,r:{x0:-20,x1:8,y0:-56,y1:56}},
+ {n:'3 · Enunciado s/ correção<br><span class="mut" style="font-weight:500">c<sub>3</sub> = 0,924455</span>',b:B_EN,a:A_EN,r:{x0:-45,x1:32,y0:-45,y1:45}}];
+SC.forEach(s=>s.res=analyze(s.b,s.a));
+const PRE=[[B_OF,A_OF],[B_SA,A_SA],[B_EN,A_EN],[[1],[1,3,2]],[[1],[1,0.4,25]]];
+let labT=0;
+const lab=()=>{const toN=s=>s.replace(/,/g,'.').trim().split(/\s+/).map(Number);
+  try{const b=toN($('#labB').value),a=toN($('#labA').value);if([...b,...a].some(isNaN))throw new Error('Use apenas números separados por espaço.');
+    const r=analyze(b,a);lab.res=r;
+    $('#labOut').innerHTML=`<div>grau m=${r.m} · n=${r.n}</div><div class="ac-t" style="margin-top:6px">ZEROS</div>${r.zeros.length?r.zeros.map((z,i)=>`<div>z${i+1} = ${fc(z,4)}</div>`).join(''):'<div>nenhum</div>'}
+      <div class="ac-t" style="margin-top:6px">POLOS</div>${r.polos.map((p,i)=>`<div>p${i+1} = ${fc(p,4)} <span class="${p.re<-1e-9?'ok':'bad'}">[${p.re<-1e-9?'SPE':p.re>1e-9?'SPD':'jω'}]</span></div>`).join('')}
+      <div class="ac-t" style="margin-top:6px">RDC (causal)</div><div>${r.sigma==null?'todo o plano s':'Re(s) > '+fx(r.sigma,4)}</div>
+      <div style="margin-top:8px"><span class="verdict ${r.stable?'ok':r.status.startsWith('MARG')?'warn':'bad'}">${r.status}</span></div><div class="mut" style="margin-top:6px;font-family:Inter">${r.why}</div>`;
+    lab.range=autoRange(r)}catch(e){lab.res=null;$('#labOut').innerHTML=`<span class="bad">${e.message}</span>`}};
+hooks['s-comp']={
+  init(el){$('#scnRow').innerHTML=SC.map((s,i)=>`<div class="card scn st ${s.res.stable?'':'ac'}" data-s="${i+1}" style="${s.res.stable?'':'border-color:var(--bad)'}"><h3>${s.n}</h3>
+     <div class="cvwrap"><canvas id="scn${i}" width="340" height="230"></canvas></div>
+     <div class="mut" style="font:500 12px 'Cascadia Mono',Consolas,monospace;min-height:34px">${s.res.polos.filter(p=>p.im>=0).map(p=>fc(p,2)).join(' ; ')}</div>
+     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="verdict ${s.res.stable?'ok':'bad'}" style="font-size:15px;padding:6px 12px">${s.res.stable?'ESTÁVEL':'INSTÁVEL'}</span><span class="chip" style="font-size:13px">RDC: Re(s) &gt; ${fx(s.res.sigma,2)}</span></div></div>`).join('');
+    SC.forEach((s,i)=>setupCv($('#scn'+i)));
+    $('#openLab').onclick=()=>{$('#lab').classList.add('open');lab()};$('#closeLab').onclick=()=>$('#lab').classList.remove('open');
+    $$('#lab [data-pre]').forEach(b=>b.onclick=()=>{const[p,q]=PRE[+b.dataset.pre];$('#labB').value=p.join(' ');$('#labA').value=q.join(' ');lab()});
+    $('#labB').oninput=lab;$('#labA').oninput=lab;setupCv($('#labCv'));lab()},
+  enter(){$('#lab').classList.remove('open')},
+  anim(t){SC.forEach((s,i)=>drawPlane($('#scn'+i),s.res,Object.assign({},s.r,{t,showRdc:true})));
+    if($('#lab').classList.contains('open')&&lab.res)drawPlane($('#labCv'),lab.res,Object.assign({},lab.range,{t,showRdc:true,labels:true}))}
+};})();
+
+/* ======================= INICIALIZAÇÃO ======================= */
+function init(){
+  if(/shot/.test(location.search)){const st=document.createElement('style');st.textContent='*{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}';document.head.appendChild(st)}
+  slides=$$('.slide');buildChrome();
+  Object.values(hooks).forEach(h=>h.init&&h.init());
+  mathIn(document.body);
+  sizeStars();fit();addEventListener('resize',()=>{sizeStars();fit()});
+  $('#bNext').onclick=next;$('#bPrev').onclick=prev;
+  $('#bFs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA'].includes(e.target.tagName)&&e.target.type!=='range')return;
+    const k=e.key;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+    else if(k==='Home')go(0);else if(k==='End')go(slides.length-1,0);
+    else if(k==='n'||k==='N')$('#notes').classList.toggle('open');
+    else if(k==='o'||k==='O')$('#overview').classList.toggle('open');
+    else if(k==='t'||k==='T')$('#pcs').style.display=$('#pcs').style.display==='none'?'flex':'none';
+    else if(k==='p'||k==='P'){running=!running;started=true}
+    else if(k==='r'||k==='R'){Object.keys(spent).forEach(x=>spent[x]=0);started=false;updHud()}
+    else if(k==='f'||k==='F')$('#bFs').click();
+    else if(k==='Escape'){$('#overview').classList.remove('open');$('#notes').classList.remove('open');const l=$('#lab');l&&l.classList.remove('open')}
+  });
+  go(0);
+  const goHash=()=>{const m=location.hash.match(/^#(\d+)(?:\.(\d+))?/);if(m){const n=+m[1];if(n>=1&&n<=slides.length){go(n-1,m[2]!=null?+m[2]:maxSteps(n-1));warp=0}}};
+  goHash();addEventListener('hashchange',goHash);
+  const loop=ms=>{const t=ms/1000;drawStars(t);const h=hooks[slides[cur].id];h&&h.anim&&h.anim(t,slides[cur]);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
